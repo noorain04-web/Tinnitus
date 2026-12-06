@@ -173,7 +173,7 @@
 <div class="panel"><div class="panelhead"><div><h3>Stage 6 · THI / TFI questionnaire administration</h3><div class="sub">Hindi response entry with automatic scoring</div></div><span class="badge">PATIENT-REPORTED OUTCOMES</span></div>
 <div class="grid2"><div class="control"><label for="outcomeInstrument">Select questionnaire</label><select id="outcomeInstrument" class="select"><option value="THI">Tinnitus Handicap Inventory (THI)</option><option value="TFI">Tinnitus Functional Index (TFI)</option></select></div><div class="control"><label for="outcomeLanguage">Administration language</label><select id="outcomeLanguage" class="select"><option value="Hindi" selected>हिन्दी (Hindi)</option></select></div></div>
 <div class="control"><label for="outcomeDate">Administration date</label><input id="outcomeDate" class="select" type="date"></div>
-<div class="notice" style="margin-top:8px"><div>ⓘ</div><div><strong>Use the authorised Hindi questionnaire copy for the exact item wording.</strong> This screen records responses by item number; the clinician reads each item from the approved form. Hindi THI has a published validation study. TFI is copyrighted by Oregon Health &amp; Science University; a Hindi translation requires written permission and appropriate linguistic validation. Do not use an unofficial translation as a validated TFI-Hindi.</div></div>
+<div class="notice" style="margin-top:8px"><div>ⓘ</div><div><strong>The supplied Hindi THI item wording is displayed below. For TFI, use the authorised English questionnaire separately; this screen records item-number responses only. TFI is copyrighted by Oregon Health &amp; Science University. No Hindi TFI translation is provided or implied.</div></div>
 <div class="helper" id="outcomeInstructions">THI: read each item from the validated Hindi THI form and select the patient's response.</div>
 <div id="outcomeItems" class="grid2" style="margin-top:12px"></div>
 <div class="panel" style="margin-top:12px;background:var(--surface2)"><div class="panelhead"><div><h3>Calculated result</h3><div class="sub">Updates as responses are entered</div></div></div><div class="result" id="outcomeLiveResult">Select a questionnaire and enter the responses.</div><div id="outcomeSubscales" class="helper"></div></div>
@@ -284,7 +284,47 @@ function lmCalc(){const f=+$('lmFreq').value,t=$('lmThreshold').value,m=$('lmMat
 $('lmCalculate').onclick=()=>{lmCalc();notify($('lmSL').textContent==='—'?'Enter valid values and confirm calibration':'dB SL calculated from entered calibrated values')};
 $('lmSave').onclick=()=>{if(!lmCalc()){notify('Calibration confirmation and threshold/match values are required');return}state.loudMask={frequency:+$('lmFreq').value,threshold:+$('lmThreshold').value,matched:+$('lmMatch').value,sl:+$('lmMatch').value-(+$('lmThreshold').value),masking:$('lmMask').value===''?null:+$('lmMask').value,verified:true};refresh();notify('Loudness and masking record saved')};
 $('audiogramExport').onclick=()=>{if(!state.thresholds||!Object.keys(state.thresholds).length){notify('Save threshold data first');return}const rows=[['Ear','Frequency_Hz','Threshold_dB_HL']];Object.entries(state.thresholds).forEach(([k,v])=>{const p=k.split('_');rows.push([p[0],p[1],v])});const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tinnitus-audiogram-thresholds.csv';a.click();URL.revokeObjectURL(a.href)};
-function renderOutcomeItems(){const tool=$('outcomeInstrument').value,isThi=tool==='THI';$('outcomeInstructions').textContent=isThi?'प्रत्येक प्रश्न को अधिकृत हिन्दी THI प्रति से पढ़ें और उत्तर चुनें: हाँ, कभी-कभी या नहीं।':'प्रत्येक प्रश्न को OHSU-अधिकृत हिन्दी TFI प्रति से पढ़ें और 0–10 का उत्तर दर्ज करें। अनधिकृत अनुवाद को मान्य TFI-Hindi न मानें।';$('outcomeItems').innerHTML=Array.from({length:25},(_,i)=>{const n=i+1,opts=isThi?'<option value="">उत्तर चुनें</option><option value="4">हाँ (4)</option><option value="2">कभी-कभी (2)</option><option value="0">नहीं (0)</option>':'<option value="">उत्तर नहीं दिया</option>'+Array.from({length:11},(_,v)=>'<option value="'+v+'">'+v+'</option>').join('');return '<div class="control"><label for="outcomeItem'+n+'">प्रश्न / Item '+n+'</label><select class="select outcome-answer" id="outcomeItem'+n+'">'+opts+'</select></div>'}).join('');calculateOutcomeLive()}
+const hindiThiItems=[
+'क्या सुनने की समस्या के कारण आप फोन का उपयोग कम करते हैं?',
+'क्या सुनने की समस्या के कारण आप नए लोगों से मिलने में झिझकते हैं?',
+'क्या सुनने की समस्या के कारण आप लोगों के समूहों से बचने का प्रयास करते हैं?',
+'क्या सुनने की समस्या आपको चिड़चिड़ा बनाती है?',
+'क्या सुनने की समस्या के कारण आप पारिवारिक सदस्यों से बात करने से कतराते हैं?',
+'क्या सुनने की समस्या के कारण आपको किसी पार्टी में शामिल होते समय कठिनाई महसूस होती है?',
+'क्या सुनने की समस्या के कारण आपको सहकर्मियों, क्लाइंट्स या ग्राहकों को सुनने/समझने में कठिनाई महसूस होती है?',
+'क्या सुनने की समस्या के कारण आप विकलांग महसूस करते हैं?',
+'क्या सुनने की समस्या के कारण आपको दोस्तों, रिश्तेदारों या पड़ोसियों से मुलाकात करते समय कठिनाई होती है?',
+'क्या सुनने की समस्या के कारण सहकर्मियों या ग्राहकों से बात करते समय आपको चिड़चिड़ापन महसूस होता है?',
+'क्या सुनने की समस्या के कारण आपको फिल्मों या थिएटर में कठिनाई होती है?',
+'क्या सुनने की समस्या के कारण आप अपनों से बातचीत करते समय थक जाते हैं?',
+'क्या सुनने की समस्या के कारण आप दोस्तों, रिश्तेदारों या पड़ोसियों से जितना मिलना चाहते हैं उससे कम मिलते हैं?',
+'क्या सुनने की समस्या के कारण आपका अपने परिवार वालों से झगड़ा होता है?',
+'क्या सुनने की समस्या के कारण आपको टीवी या रेडियो सुनते समय परेशानी होती है?',
+'क्या सुनने की समस्या के कारण आप जितनी बार खरीददारी करने जाना चाहते हैं उसकी तुलना में कम बार जाते हैं?',
+'क्या आपको सुनने की समस्या के कारण निराशा महसूस होती है?',
+'क्या सुनने की समस्या के कारण आप अकेला रहना चाहते हैं?',
+'क्या सुनने की समस्या के कारण आप अपने परिवार के सदस्यों से जितनी बात करना चाहते हैं उसकी तुलना में कम करते हैं?',
+'क्या सुनने की समस्या के कारण आपकी व्यक्तिगत या सामाजिक जिंदगी सीमित/बाधित हो रही है?',
+'क्या सुनने की समस्या के कारण आपको रिश्तेदारों या दोस्तों के साथ रिश्तों में कठिनाई होती है?',
+'क्या सुनने की समस्या के कारण आप उदास महसूस करते हैं?',
+'क्या सुनने की समस्या के कारण जितनी बार आप टीवी या रेडियो को सुनना चाहते हैं उसकी तुलना में कम बार सुनते हैं?',
+'क्या सुनने की समस्या के कारण दोस्तों से बात करते समय आप असहज महसूस करते हैं?',
+'क्या सुनने की समस्या के कारण आप लोगों के समूह में अकेला महसूस करते हैं?'
+];
+function renderOutcomeItems(){
+ const tool=$('outcomeInstrument').value,isThi=tool==='THI';
+ $('outcomeInstructions').textContent=isThi
+ ?'नीचे दिए गए हिन्दी THI प्रश्नों को एक-एक करके पढ़ें। प्रत्येक प्रश्न के लिए हाँ, कभी-कभी या नहीं चुनें।'
+ :'TFI के लिए अपने अधिकृत अंग्रेज़ी प्रश्नपत्र से प्रत्येक प्रश्न पढ़ें और नीचे उसी क्रमांक का 0–10 उत्तर दर्ज करें। इस स्क्रीन पर TFI के प्रश्नों का अनुवाद या पुनरुत्पादन नहीं किया गया है।';
+ $('outcomeItems').innerHTML=Array.from({length:25},(_,i)=>{
+  const n=i+1,opts=isThi
+  ?'<option value="">उत्तर चुनें</option><option value="4">हाँ (4)</option><option value="2">कभी-कभी (2)</option><option value="0">नहीं (0)</option>'
+  :'<option value="">उत्तर नहीं दिया</option>'+Array.from({length:11},(_,v)=>'<option value="'+v+'">'+v+'</option>').join('');
+  const prompt=isThi?hindiThiItems[i]:'TFI — Item '+n+' (अधिकृत अंग्रेज़ी प्रति देखें)';
+  return '<div class="control"><label for="outcomeItem'+n+'">'+(isThi?'प्रश्न '+n:'Item '+n)+'</label><div class="sub" style="margin:0 0 6px;color:var(--ink)">'+prompt+'</div><select class="select outcome-answer" id="outcomeItem'+n+'">'+opts+'</select></div>';
+ }).join('');
+ calculateOutcomeLive()
+}
 function calculateOutcomeLive(){const tool=$('outcomeInstrument').value,answers=Array.from({length:25},(_,i)=>$('outcomeItem'+(i+1)).value),valid=answers.map((v,i)=>({v,i})).filter(x=>x.v!==''),sum=valid.reduce((a,x)=>a+(+x.v),0);if(tool==='THI'){if(valid.length!==25){$('outcomeLiveResult').textContent='उत्तर दिए गए: '+valid.length+'/25. अंतिम THI स्कोर के लिए सभी 25 उत्तर आवश्यक हैं।';$('outcomeSubscales').textContent='';return null}const score=sum,category=score<=16?'Slight / little or no handicap':score<=36?'Mild':score<=56?'Moderate':score<=76?'Severe':'Catastrophic';$('outcomeLiveResult').textContent='THI कुल स्कोर: '+score+'/100 · '+category;$('outcomeSubscales').textContent='Scoring: हाँ=4, कभी-कभी=2, नहीं=0';return {instrument:'THI',score,category,answered:25,responses:answers.map(Number),subscales:null}}
 if(valid.length<19){$('outcomeLiveResult').textContent='उत्तर दिए गए: '+valid.length+'/25. मान्य TFI कुल स्कोर के लिए कम-से-कम 19 उत्तर आवश्यक हैं।';$('outcomeSubscales').textContent='';return null}
 const score=Math.round((sum/valid.length)*10*10)/10,category=score<=17?'Not a problem':score<=31?'Small problem':score<=53?'Moderate problem':score<=72?'Big problem':'Very big problem',groups={Intrusive:[0,1,2],SenseOfControl:[3,4,5],Cognitive:[6,7,8],Sleep:[9,10,11],Auditory:[12,13,14],Relaxation:[15,16,17],QualityOfLife:[18,19,20,21],Emotional:[22,23,24]},sub={};for(const [name,idx] of Object.entries(groups)){const vals=idx.map(i=>answers[i]).filter(v=>v!=='').map(Number);if(vals.length>=idx.length-1)sub[name]=Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10*10)/10}
