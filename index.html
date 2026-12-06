@@ -320,8 +320,8 @@ function renderOutcomeItems(){
  $('outcomeItems').innerHTML=Array.from({length:25},(_,i)=>{
   const n=i+1,opts=isThi
   ?'<option value="">उत्तर चुनें</option><option value="4">हाँ (4)</option><option value="2">कभी-कभी (2)</option><option value="0">नहीं (0)</option>'
-  :'<option value="">Not answered</option>'+Array.from({length:11},(_,v)=>'<option value="'+v+'">'+v+'</option>').join('');
-  const prompt=isThi?hindiThiItems[i]:'TFI — Item '+n+' (refer to the authorised English questionnaire)';
+  :(n===1||n===3?'<option value="">Not answered</option>'+Array.from({length:11},(_,v)=>'<option value="'+(v*10)+'">'+(v*10)+'%</option>').join(''):'<option value="">Not answered</option>'+Array.from({length:11},(_,v)=>'<option value="'+v+'">'+v+'</option>').join(''));
+  const prompt=isThi?hindiThiItems[i]:'TFI — Item '+n+' (refer to the authorised English questionnaire)'+(n===1||n===3?' · percentage response':'');
   return '<div class="control"><label for="outcomeItem'+n+'">'+(isThi?'प्रश्न '+n:'Item '+n)+'</label><div class="sub" style="margin:0 0 6px;color:var(--ink)">'+prompt+'</div><select class="select outcome-answer" id="outcomeItem'+n+'">'+opts+'</select></div>';
  }).join('');
  calculateOutcomeLive()
