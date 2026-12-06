@@ -170,10 +170,10 @@
 <div class="btnrow" style="margin-top:10px"><button class="btn primary" id="audiogramExport">Download audiogram CSV</button></div>
 <div class="footnote">CSV contains the saved threshold entries only. It is a data export, not a plotted or interpreted audiogram. Check units, transducer and calibration details before importing into another record system.</div></div>
 
-<div class="panel"><div class="panelhead"><div><h3>Stage 6 · THI / TFI questionnaire administration</h3><div class="sub">Hindi response entry with automatic scoring</div></div><span class="badge">PATIENT-REPORTED OUTCOMES</span></div>
-<div class="grid2"><div class="control"><label for="outcomeInstrument">Select questionnaire</label><select id="outcomeInstrument" class="select"><option value="THI">Tinnitus Handicap Inventory (THI)</option><option value="TFI">Tinnitus Functional Index (TFI)</option></select></div><div class="control"><label for="outcomeLanguage">Administration language</label><select id="outcomeLanguage" class="select"><option value="English" selected>English</option></select></div></div>
+<div class="panel"><div class="panelhead"><div><h3>Stage 6 · THI / TFI questionnaire administration</h3><div class="sub">Hindi THI and English TFI response entry with automatic scoring</div></div><span class="badge">PATIENT-REPORTED OUTCOMES</span></div>
+<div class="grid2"><div class="control"><label for="outcomeInstrument">Select questionnaire</label><select id="outcomeInstrument" class="select"><option value="THI">Tinnitus Handicap Inventory (THI)</option><option value="TFI">Tinnitus Functional Index (TFI)</option></select></div><div class="control"><label for="outcomeLanguage">Administration language</label><select id="outcomeLanguage" class="select"><option value="Hindi" selected>हिन्दी (Hindi)</option><option value="English">English</option></select></div></div>
 <div class="control"><label for="outcomeDate">Administration date</label><input id="outcomeDate" class="select" type="date"></div>
-<div class="notice" style="margin-top:8px"><div>ⓘ</div><div><strong>The supplied Hindi image appears to describe hearing-related difficulties, not tinnitus symptoms, and therefore cannot be treated as a Hindi THI. Use the validated THI form for item wording. For TFI, use the authorised English questionnaire separately; this screen records item-number responses only. No Hindi TFI translation is provided or implied.</div></div>
+<div class="notice" style="margin-top:8px"><div>ⓘ</div><div><strong>THI: The Hindi wording below is a working translation of the English THI image you supplied; it has not been independently validated as a Hindi version. TFI: Use the authorised English questionnaire. This application records item-number responses only and does not reproduce or translate the TFI.</div></div>
 <div class="helper" id="outcomeInstructions">THI: read each item from the validated Hindi THI form and select the patient's response.</div>
 <div id="outcomeItems" class="grid2" style="margin-top:12px"></div>
 <div class="panel" style="margin-top:12px;background:var(--surface2)"><div class="panelhead"><div><h3>Calculated result</h3><div class="sub">Updates as responses are entered</div></div></div><div class="result" id="outcomeLiveResult">Select a questionnaire and enter the responses.</div><div id="outcomeSubscales" class="helper"></div></div>
@@ -284,17 +284,45 @@ function lmCalc(){const f=+$('lmFreq').value,t=$('lmThreshold').value,m=$('lmMat
 $('lmCalculate').onclick=()=>{lmCalc();notify($('lmSL').textContent==='—'?'Enter valid values and confirm calibration':'dB SL calculated from entered calibrated values')};
 $('lmSave').onclick=()=>{if(!lmCalc()){notify('Calibration confirmation and threshold/match values are required');return}state.loudMask={frequency:+$('lmFreq').value,threshold:+$('lmThreshold').value,matched:+$('lmMatch').value,sl:+$('lmMatch').value-(+$('lmThreshold').value),masking:$('lmMask').value===''?null:+$('lmMask').value,verified:true};refresh();notify('Loudness and masking record saved')};
 $('audiogramExport').onclick=()=>{if(!state.thresholds||!Object.keys(state.thresholds).length){notify('Save threshold data first');return}const rows=[['Ear','Frequency_Hz','Threshold_dB_HL']];Object.entries(state.thresholds).forEach(([k,v])=>{const p=k.split('_');rows.push([p[0],p[1],v])});const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tinnitus-audiogram-thresholds.csv';a.click();URL.revokeObjectURL(a.href)};
+const hindiThiItems=[
+'क्या आपके टिनिटस के कारण आपको ध्यान केन्द्रित करने में कठिनाई होती है?',
+'क्या आपके टिनिटस की तेज आवाज के कारण आपको लोगों की बात सुनने में कठिनाई होती है?',
+'क्या आपका टिनिटस आपको क्रोधित करता है?',
+'क्या आपका टिनिटस आपको भ्रमित महसूस कराता है?',
+'क्या आपके टिनिटस के कारण आप निराश महसूस करते हैं?',
+'क्या आप अपने टिनिटस के बारे में बहुत अधिक शिकायत करते हैं?',
+'क्या आपके टिनिटस के कारण आपको रात में सोने में कठिनाई होती है?',
+'क्या आपको ऐसा महसूस होता है कि आप अपने टिनिटस से बच नहीं सकते?',
+'क्या आपका टिनिटस सामाजिक गतिविधियों (जैसे बाहर भोजन करने या फिल्म देखने जाने) का आनंद लेने की आपकी क्षमता में बाधा डालता है?',
+'क्या आपके टिनिटस के कारण आप निराश/हताश महसूस करते हैं?',
+'क्या आपके टिनिटस के कारण आपको लगता है कि आपको कोई भयानक बीमारी है?',
+'क्या आपका टिनिटस आपके लिए जीवन का आनंद लेना कठिन बना देता है?',
+'क्या आपका टिनिटस आपके काम या घर की जिम्मेदारियों में बाधा डालता है?',
+'क्या आपके टिनिटस के कारण आप अक्सर चिड़चिड़े हो जाते हैं?',
+'क्या आपके टिनिटस के कारण आपको पढ़ने में कठिनाई होती है?',
+'क्या आपका टिनिटस आपको परेशान करता है?',
+'क्या आपको लगता है कि टिनिटस की समस्या ने आपके परिवार और मित्रों के साथ संबंधों में तनाव पैदा किया है?',
+'क्या आपको अपना ध्यान टिनिटस से हटाकर अन्य चीजों पर केन्द्रित करने में कठिनाई होती है?',
+'क्या आपको लगता है कि अपने टिनिटस पर आपका कोई नियंत्रण नहीं है?',
+'क्या आपके टिनिटस के कारण आप अक्सर थका हुआ महसूस करते हैं?',
+'क्या आपके टिनिटस के कारण आप उदास महसूस करते हैं?',
+'क्या आपका टिनिटस आपको चिंतित महसूस कराता है?',
+'क्या आपको लगता है कि अब आप अपने टिनिटस का सामना नहीं कर सकते?',
+'क्या तनाव की स्थिति में आपका टिनिटस और बिगड़ जाता है?',
+'क्या आपका टिनिटस आपको असुरक्षित महसूस कराता है?'
+];
 function renderOutcomeItems(){
  const tool=$('outcomeInstrument').value,isThi=tool==='THI';
+ $('outcomeLanguage').value=isThi?'Hindi':'English';
  $('outcomeInstructions').textContent=isThi
- ?'Use the validated THI form and enter the patient’s response for each item number below. The supplied Hindi image refers to hearing difficulty, not tinnitus, so it must not be scored as THI.'
- :'Use the authorised English TFI form and enter the patient’s 0–10 response for each corresponding item number below. No Hindi TFI translation is provided.';
+ ?'नीचे दिए गए प्रश्न आपके द्वारा उपलब्ध कराए गए अंग्रेज़ी THI की हिन्दी में कार्यानुवाद हैं। प्रत्येक प्रश्न के लिए हाँ, कभी-कभी या नहीं चुनें। यह अनुवाद स्वतंत्र रूप से validated Hindi THI नहीं है।'
+ :'Use the authorised English TFI form. Read each item from that form and enter the patient’s 0–10 response against the matching item number below. No Hindi TFI translation is provided.';
  $('outcomeItems').innerHTML=Array.from({length:25},(_,i)=>{
   const n=i+1,opts=isThi
-  ?'<option value="">Select response</option><option value="4">Yes (4)</option><option value="2">Sometimes (2)</option><option value="0">No (0)</option>'
+  ?'<option value="">उत्तर चुनें</option><option value="4">हाँ (4)</option><option value="2">कभी-कभी (2)</option><option value="0">नहीं (0)</option>'
   :'<option value="">Not answered</option>'+Array.from({length:11},(_,v)=>'<option value="'+v+'">'+v+'</option>').join('');
-  const prompt=(isThi?'THI':'TFI')+' — Item '+n+' (refer to the validated/authorised questionnaire)';
-  return '<div class="control"><label for="outcomeItem'+n+'">'+prompt+'</label><select class="select outcome-answer" id="outcomeItem'+n+'">'+opts+'</select></div>';
+  const prompt=isThi?hindiThiItems[i]:'TFI — Item '+n+' (refer to the authorised English questionnaire)';
+  return '<div class="control"><label for="outcomeItem'+n+'">'+(isThi?'प्रश्न '+n:'Item '+n)+'</label><div class="sub" style="margin:0 0 6px;color:var(--ink)">'+prompt+'</div><select class="select outcome-answer" id="outcomeItem'+n+'">'+opts+'</select></div>';
  }).join('');
  calculateOutcomeLive()
 }
