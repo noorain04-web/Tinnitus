@@ -8,6 +8,12 @@ A mobile-first browser workspace for supervised tinnitus assessment and sound-ma
 - Loudness matching: frequency can be taken automatically from a saved pitch match or entered manually. The clinician enters calibrated threshold and matched level values to calculate dB SL.
 - Residual inhibition: NBN demonstration and patient-reported pre/post ratings and recovery time.
 - Sound management demonstrations: NBN, broadband white/pink/brown noise, notched noise, original fractal-inspired sequences, amplitude-modulated tones, frequency-modulated tones, modulated noise and ambient sound.
+- **Advanced stage 1 – Hughson–Westlake workflow:** clinician-operated 10 dB down / 5 dB up response tracker with repeat ascending-response logging. Stimuli must be presented using an independently calibrated audiometer; the web app does not generate calibrated test levels.
+- **Advanced stage 2 – Calibration profile:** records transducer, audiometer, coupler/ear simulator, calibration date, certificate and verification status. This is documentation only; it does not calibrate equipment or apply correction factors.
+- **Advanced stage 3 – Adaptive 2AFC bracketing:** narrows a frequency interval from the patient's pairwise “closer to tinnitus” choices. It is an adaptive bracketing aid, not a validated psychometric staircase or objective tinnitus measure.
+- **Advanced stage 4 – Loudness and masking record:** calculates dB SL only after the clinician confirms calibrated input values, and records minimum masking level separately.
+- **Advanced stage 5 – Audiogram export:** exports saved ear/frequency/threshold values to CSV.
+- **Advanced stage 6 – THI / TFI outcomes:** records manually scored totals and administration context. Questionnaire items are not reproduced; use authorised validated versions and official scoring instructions.
 - Session summary and plain-text report export.
 
 ## Widex Zen and fractal-inspired sounds
