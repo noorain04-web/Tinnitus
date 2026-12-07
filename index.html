@@ -331,7 +331,7 @@ function calculateOutcomeLive(){
 $('outcomeItems').addEventListener('change',calculateOutcomeLive);$('outcomeReset').onclick=()=>{renderOutcomeItems();$('outcomeStatus').textContent='Responses cleared'};renderOutcomeItems();
 $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){notify('Complete all 25 THI responses before saving the score');return}state.outcomes={...result,language:$('outcomeLanguage').value,date:$('outcomeDate').value,notes:$('outcomeNotes').value};$('outcomeStatus').textContent='Saved · THI '+result.score+'/100';refresh();notify('THI outcome saved')};
 
-$('outcomeInstrument').onchange=renderOutcomeItems;$('outcomeItems').addEventListener('change',calculateOutcomeLive);$('outcomeReset').onclick=()=>{renderOutcomeItems();$('outcomeStatus').textContent='Responses cleared'};renderOutcomeItems();
+$('outcomeItems').addEventListener('change',calculateOutcomeLive);$('outcomeReset').onclick=()=>{renderOutcomeItems();$('outcomeStatus').textContent='Responses cleared'};renderOutcomeItems();
 $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){notify('Complete the required number of responses before saving a valid score');return}state.outcomes={...result,language:$('outcomeLanguage').value,date:$('outcomeDate').value,notes:$('outcomeNotes').value};$('outcomeStatus').textContent='Saved · '+result.instrument+' '+result.score+'/100';refresh();notify('Calculated outcome saved')};
 
 window.addEventListener('pagehide',()=>{stopAllSounds();if(riInterval)clearInterval(riInterval)});
