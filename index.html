@@ -130,6 +130,12 @@
 <div class="control"><label for="therapyChoice">Option discussed</label><select id="therapyChoice" class="select"><option>NBN</option><option>BBN</option><option>Notched noise</option><option>Nature / ambient sound</option><option>Hearing aid evaluation</option><option>Education / counselling / CBT referral</option><option>Other / no sound therapy</option></select></div>
 <div class="grid2"><div class="control"><label for="therapyGoal">Patient goal</label><select id="therapyGoal" class="select"><option>Reduce tinnitus awareness</option><option>Improve sleep</option><option>Reduce distress</option><option>Improve concentration</option><option>Relaxation / sound enrichment</option></select></div><div class="control"><label for="therapyTolerance">Sound tolerance</label><select id="therapyTolerance" class="select"><option>Not yet assessed</option><option>Good</option><option>Reduced / hyperacusis concerns</option><option>Sound provokes symptoms</option></select></div></div>
 <div class="control"><label for="therapyNotes">Plan / counselling notes</label><input class="select" id="therapyNotes" placeholder="Shared decision, trial plan, review and precautions…"></div><button class="btn primary" id="saveTherapy">Save discussion record</button></div>
+<div class="panel" style="margin-top:14px"><div class="panelhead"><div><h3>Tinnitus sound therapy usage monitoring</h3><div class="sub">Automatic start/stop duration log for signals played in this Sound Options section</div></div><span class="badge">LOCAL USAGE LOG</span></div>
+<div class="notice" style="margin-top:0"><div>ⓘ</div><div><strong>Data storage</strong>Usage records are stored only in this browser on this device. They are not uploaded to GitHub or a remote patient database. Identify patients using a study code rather than names. A session still playing when the browser is closed may not be fully recorded.</div></div>
+<div class="grid3"><div class="stat"><small>TOTAL DURATION</small><strong id="usageTotal">0 min</strong><em>For selected patient</em></div><div class="stat"><small>SESSIONS</small><strong id="usageCount">0</strong><em>Completed sessions</em></div><div class="stat"><small>TODAY</small><strong id="usageToday">0 min</strong><em>For selected patient</em></div></div>
+<div class="tablewrap" style="margin-top:12px"><table class="table"><thead><tr><th>Date / start</th><th>Stimulus</th><th>Duration</th><th>Output</th></tr></thead><tbody id="usageRows"><tr><td colspan="4">No usage recorded for this patient ID.</td></tr></tbody></table></div>
+<div class="sub" id="usageNow" style="margin:10px 0">No sound currently playing</div><div class="btnrow" style="margin-top:12px"><button class="btn primary" id="usageExport">Export usage CSV</button><button class="btn" id="usageRefresh">Refresh log</button><button class="btn danger" id="usageClear">Clear this patient’s log</button></div>
+<div class="footnote">Duration is elapsed browser playback time, not verified acoustic exposure or calibrated sound dose. The timer records stimulus playback initiated through the Sound Options controls; it does not prove that the patient was wearing headphones or listening.</div></div>
 </section>
 
 <section id="page-advanced" class="page hidden">
@@ -240,11 +246,56 @@ let modNodes=[];let fractalTimer=null;
 function currentOutput(){return Math.max(1,Math.min(20,+$('soundOutputLevel').value||2))}
 function updateSoundOutput(){const v=currentOutput();$('soundOutputText').textContent=v+' / 20';$('maskAchievedLevel').value=v+' / 20';if(gain)gain.gain.value=Math.min(.025,Math.max(.00015,v*.0012))}
 function stopMod(){if(fractalTimer)clearTimeout(fractalTimer);modNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});modNodes=[]}
-function stopAllSounds(){stopMod();stopSound();document.querySelectorAll('.soundbtn').forEach(b=>{b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Preview sound'});['amPlay','fmPlay','noiseModPlay','fractalPlay'].forEach(id=>{const b=$(id);if(b){b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Start signal'}})}
-function startNoiseCard(b,k){stopAllSounds();const v=currentOutput();if(k==='nbn')makeNoise('nbn',v,Math.max(125,Math.min(12000,+$('nbnFreq').value||4000)),+$('nbnBw').value);if(k==='bbn')makeNoise($('bbnColor').value,v);if(k==='notched')makeNoise('white',v,Math.max(125,Math.min(12000,+$('notchFreq').value||4000)),+$('notchWidth').value,true);if(k==='ambient'){const style=$('ambience').value;if(style.includes('rain'))makeNoise('white',v,1800,1,false,'highpass');else if(style.includes('wind'))makeNoise('brown',v,650,1,false,'lowpass');else{makeNoise('pink',v,900,1,false,'lowpass');const c=ctx(),l=c.createOscillator(),m=c.createGain();l.frequency.value=.16;m.gain.value=gain.gain.value*.25;l.connect(m);m.connect(gain.gain);l.start();modNodes.push(l)}}b.dataset.playing='1';b.textContent='■ Stop signal'}
+function stopAllSounds(){endUsageSession('Stopped');stopMod();stopSound();document.querySelectorAll('.soundbtn').forEach(b=>{b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Preview sound'});['amPlay','fmPlay','noiseModPlay','fractalPlay'].forEach(id=>{const b=$(id);if(b){b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Start signal'}})}
+let activeUsage=null;
+const usageStorageKey='tinnitus_sound_usage_v1';
+function readUsage(){try{return JSON.parse(localStorage.getItem(usageStorageKey)||'[]')}catch(e){return []}}
+function writeUsage(rows){try{localStorage.setItem(usageStorageKey,JSON.stringify(rows));return true}catch(e){notify('Could not save usage log in this browser');return false}}
+function usagePatient(){return ($('patient').value||'').trim()||'Unassigned'}
+function usageStimulusDetails(k){
+ const d={};
+ if(k==='nbn'){d.centreFrequencyHz=+$('nbnFreq').value;d.bandwidthOctaves=+$('nbnBw').value}
+ if(k==='bbn')d.noiseColour=$('bbnColor').value;
+ if(k==='notched'){d.notchCentreHz=+$('notchFreq').value;d.notchWidthOctaves=+$('notchWidth').value}
+ if(k==='ambient')d.ambientType=$('ambience').value;
+ if(k==='amPlay'){d.carrierHz=+$('amCarrier').value;d.modulationRateHz=+$('amRate').value}
+ if(k==='fmPlay'){d.carrierHz=+$('fmCarrier').value;d.modulationRateHz=+$('fmRate').value}
+ if(k==='noiseModPlay')d.modulationRateHz=+$('noiseModRate').value;
+ if(k==='fractalPlay'){d.tempo=$('fractalTempo').value;d.pitchRange=$('fractalPitch').value}
+ return d
+}
+function beginUsageSession(type,details,level){
+ activeUsage={id:'usage-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),patientId:usagePatient(),date:new Date().toISOString().slice(0,10),startedAt:new Date().toISOString(),startMs:Date.now(),stimulus:type,details:details||{},outputHistory:[{time:new Date().toISOString(),relativeOutput:level}],maskingGoal:$('maskGoal')?.value||'',maskingResponse:$('maskResponse')?.value||''};
+ $('usageNow')&&($('usageNow').textContent='Playing: '+type+' · '+activeUsage.patientId);
+}
+function logUsageOutput(){if(!activeUsage)return;const level=currentOutput();const last=activeUsage.outputHistory[activeUsage.outputHistory.length-1];if(last&&last.relativeOutput===level)return;activeUsage.outputHistory.push({time:new Date().toISOString(),relativeOutput:level})}
+function endUsageSession(reason){
+ if(!activeUsage)return;
+ const endedAt=new Date().toISOString(),durationSeconds=Math.max(0,Math.round((Date.now()-activeUsage.startMs)/1000));
+ const row={...activeUsage,endedAt,durationSeconds,endReason:reason,finalRelativeOutput:currentOutput(),maskingGoal:$('maskGoal')?.value||activeUsage.maskingGoal,maskingResponse:$('maskResponse')?.value||activeUsage.maskingResponse};
+ const rows=readUsage();rows.push(row);writeUsage(rows.slice(-2000));activeUsage=null;
+ if($('usageNow'))$('usageNow').textContent='No sound currently playing';
+ renderUsageLog()
+}
+function renderUsageLog(){
+ const id=usagePatient(),rows=readUsage().filter(r=>r.patientId===id),today=new Date().toISOString().slice(0,10),total=rows.reduce((a,r)=>a+(r.durationSeconds||0),0),tod=rows.filter(r=>r.date===today).reduce((a,r)=>a+(r.durationSeconds||0),0);
+ const fmt=n=>n<60?n+' sec':Math.floor(n/60)+' min'+(n%60?' '+n%60+' sec':'');
+ $('usageTotal').textContent=fmt(total);$('usageCount').textContent=rows.length;$('usageToday').textContent=fmt(tod);
+ $('usageRows').innerHTML=rows.length?rows.slice().reverse().slice(0,100).map(r=>'<tr><td>'+esc(r.date+' '+new Date(r.startedAt).toLocaleTimeString())+'</td><td>'+esc(r.stimulus)+'</td><td>'+esc(fmt(r.durationSeconds))+'</td><td>'+esc(String(r.finalRelativeOutput)+'/20')+'</td></tr>').join(''):'<tr><td colspan="4">No usage recorded for this patient ID.</td></tr>';
+}
+function exportUsageCsv(){
+ const rows=readUsage().filter(r=>r.patientId===usagePatient());if(!rows.length){notify('No usage records for this patient ID');return}
+ const head=['Patient_ID','Date','Start_ISO','Stop_ISO','Duration_seconds','Stimulus','Parameters_JSON','Output_history_JSON','Final_relative_output','Masking_goal','Masking_response','End_reason'];
+ const data=rows.map(r=>[r.patientId,r.date,r.startedAt,r.endedAt,r.durationSeconds,r.stimulus,JSON.stringify(r.details),JSON.stringify(r.outputHistory),r.finalRelativeOutput,r.maskingGoal,r.maskingResponse,r.endReason]);
+ const csv=[head,...data].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n'),blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tinnitus-usage-'+usagePatient().replace(/[^a-z0-9_-]/gi,'_')+'.csv';a.click();URL.revokeObjectURL(a.href)
+}
+$('usageExport').onclick=exportUsageCsv;$('usageRefresh').onclick=renderUsageLog;
+$('usageClear').onclick=()=>{if(!confirm('Permanently clear usage records for patient ID '+usagePatient()+' from this browser?'))return;writeUsage(readUsage().filter(r=>r.patientId!==usagePatient()));renderUsageLog();notify('Patient usage log cleared')};
+$('patient').addEventListener('input',renderUsageLog);$('soundOutputLevel').addEventListener('input',logUsageOutput);renderUsageLog();
+function startNoiseCard(b,k){stopAllSounds();const v=currentOutput();if(k==='nbn')makeNoise('nbn',v,Math.max(125,Math.min(12000,+$('nbnFreq').value||4000)),+$('nbnBw').value);if(k==='bbn')makeNoise($('bbnColor').value,v);if(k==='notched')makeNoise('white',v,Math.max(125,Math.min(12000,+$('notchFreq').value||4000)),+$('notchWidth').value,true);if(k==='ambient'){const style=$('ambience').value;if(style.includes('rain'))makeNoise('white',v,1800,1,false,'highpass');else if(style.includes('wind'))makeNoise('brown',v,650,1,false,'lowpass');else{makeNoise('pink',v,900,1,false,'lowpass');const c=ctx(),l=c.createOscillator(),m=c.createGain();l.frequency.value=.16;m.gain.value=gain.gain.value*.25;l.connect(m);m.connect(gain.gain);l.start();modNodes.push(l)}}b.dataset.playing='1';b.textContent='■ Stop signal';beginUsageSession(k,usageStimulusDetails(k),v)}
 document.querySelectorAll('.soundbtn').forEach(b=>{b.dataset.originalLabel=b.textContent;b.onclick=()=>{if(b.dataset.playing==='1'){stopAllSounds();return}startNoiseCard(b,b.dataset.sound)}});
 function playModTone(type,carrier,rate){stopAllSounds();const c=ctx(),o=c.createOscillator(),g=safeGain(c,currentOutput()),l=c.createOscillator(),lg=c.createGain();o.type='sine';o.frequency.value=carrier;l.frequency.value=rate;if(type==='AM'){lg.gain.value=g.gain.value*.45;l.connect(lg);lg.connect(g.gain)}else{lg.gain.value=Math.min(30,carrier*.02);l.connect(lg);lg.connect(o.frequency)}o.connect(g);gain=g;o.start();l.start();modNodes=[o,l]}
-function bindToggle(id,fn,label){const b=$(id);b.dataset.originalLabel=label;b.onclick=()=>{if(b.dataset.playing==='1'){stopAllSounds();return}stopAllSounds();fn();b.dataset.playing='1';b.textContent='■ Stop signal'}}
+function bindToggle(id,fn,label){const b=$(id);b.dataset.originalLabel=label;b.onclick=()=>{if(b.dataset.playing==='1'){stopAllSounds();return}stopAllSounds();fn();b.dataset.playing='1';b.textContent='■ Stop signal';beginUsageSession(({amPlay:'Amplitude-modulated tone',fmPlay:'Frequency-modulated tone',noiseModPlay:'Modulated pink noise',fractalPlay:'Fractal-inspired tones'})[id]||id,usageStimulusDetails(id),currentOutput())}}
 bindToggle('amPlay',()=>playModTone('AM',Math.max(125,Math.min(12000,+$('amCarrier').value)),Math.max(.5,Math.min(20,+$('amRate').value))),'▶ Start AM signal');
 bindToggle('fmPlay',()=>playModTone('FM',Math.max(125,Math.min(12000,+$('fmCarrier').value)),Math.max(.2,Math.min(10,+$('fmRate').value))),'▶ Start FM signal');
 bindToggle('noiseModPlay',()=>{makeNoise('pink',currentOutput());const c=ctx(),l=c.createOscillator(),g=c.createGain();l.frequency.value=Math.max(.2,Math.min(10,+$('noiseModRate').value));g.gain.value=Math.min(.01,currentOutput()*.00025);l.connect(g);g.connect(gain.gain);l.start();modNodes=[l]},'▶ Start modulated noise');
