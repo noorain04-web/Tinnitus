@@ -116,7 +116,53 @@
 <div class="control"><label for="stimFall">Fall time (seconds)</label><input id="stimFall" class="select" type="number" min=".005" max="2" step=".005" value=".02"></div>
 <div class="control"><label for="pulseOn">Pulse ON time (seconds; 0 = steady)</label><input id="pulseOn" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
 <div class="control"><label for="pulseOff">Pulse OFF time (seconds)</label><input id="pulseOff" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
-</div><div class="helper">Left/right selection routes the same digital stimulus to one browser output channel; it does not guarantee ear-specific acoustic isolation because headphones, drivers, fit and cross-talk vary. Timing is scheduled in the Web Audio graph and must be verified with loopback/acoustic measurements for research protocols.</div></div><div class="soundgrid">
+</div><div class="helper">Left/right selection routes the same digital stimulus to one browser output channel; it does not guarantee ear-specific acoustic isolation because headphones, drivers, fit and cross-talk vary. Timing is scheduled in the Web Audio graph and must be verified with loopback/acoustic measurements for research protocols.</div></div><div class="panel" id="advancedStudio" style="margin:14px 0">
+<div class="panelhead"><div><h3>Advanced sound studio · multichannel signal lab</h3><div class="sub">Independent layers, per-ear routing, spectral shaping and real-time spectrum monitor</div></div><span class="badge">DIGITAL SIGNAL LAB</span></div>
+<div class="notice" style="margin-top:0"><div>ⓘ</div><div><strong>Not a calibrated treatment device.</strong> Master and track levels are digital gain controls only. The spectrum display is an estimate of the digital output, not acoustic SPL at the eardrum. Begin at low device volume.</div></div>
+<div class="grid3">
+ <div class="control"><label for="studioMaster">Master output (digital)</label><input id="studioMaster" type="range" min="0" max="0.35" step=".005" value=".04"><span id="studioMasterText" class="helper">0.040 linear gain</span></div>
+ <div class="control"><label for="studioRoute">Output routing</label><select id="studioRoute" class="select"><option value="stereo">Stereo / centre</option><option value="left">Left only</option><option value="right">Right only</option></select></div>
+ <div class="control"><label for="studioDuration">Auto-stop duration (seconds; 0 = continuous)</label><input id="studioDuration" class="select" type="number" min="0" max="600" value="0"></div>
+</div>
+<div class="grid2">
+ <div class="control"><label for="studioRise">Rise time (ms)</label><input id="studioRise" class="select" type="number" min="1" max="2000" value="20"></div>
+ <div class="control"><label for="studioFall">Fall time (ms)</label><input id="studioFall" class="select" type="number" min="1" max="2000" value="20"></div>
+ <div class="control"><label for="studioPulseOn">Pulse ON (ms; 0 = steady)</label><input id="studioPulseOn" class="select" type="number" min="0" max="60000" value="0"></div>
+ <div class="control"><label for="studioPulseOff">Pulse OFF (ms)</label><input id="studioPulseOff" class="select" type="number" min="0" max="60000" value="0"></div>
+</div>
+<div class="panel" style="margin-top:12px"><div class="panelhead"><div><h4>Independent sound layers</h4><div class="sub">Enable up to four simultaneous signal layers</div></div><button class="btn danger" id="studioStop">Stop all layers</button></div>
+<div class="grid2" id="studioTracks">
+ <div class="soundcard"><h4>Layer 1</h4><label><input type="checkbox" id="studioOn1"> Enable layer</label>
+ <div class="control"><label for="studioType1">Signal</label><select class="select" id="studioType1"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq1">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq1" type="number" min="20" max="18000" value="1000"></div>
+ <div class="control"><label for="studioBw1">Bandwidth (octaves)</label><input class="select" id="studioBw1" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain1">Layer gain</label><input id="studioGain1" type="range" min="0" max=".5" step=".005" value=".08"></div>
+ <div class="control"><label for="studioPan1">Pan</label><input id="studioPan1" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 2</h4><label><input type="checkbox" id="studioOn2"> Enable layer</label>
+ <div class="control"><label for="studioType2">Signal</label><select class="select" id="studioType2"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq2">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq2" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw2">Bandwidth (octaves)</label><input class="select" id="studioBw2" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain2">Layer gain</label><input id="studioGain2" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan2">Pan</label><input id="studioPan2" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 3</h4><label><input type="checkbox" id="studioOn3"> Enable layer</label>
+ <div class="control"><label for="studioType3">Signal</label><select class="select" id="studioType3"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq3">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq3" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw3">Bandwidth (octaves)</label><input class="select" id="studioBw3" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain3">Layer gain</label><input id="studioGain3" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan3">Pan</label><input id="studioPan3" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 4</h4><label><input type="checkbox" id="studioOn4"> Enable layer</label>
+ <div class="control"><label for="studioType4">Signal</label><select class="select" id="studioType4"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq4">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq4" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw4">Bandwidth (octaves)</label><input class="select" id="studioBw4" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain4">Layer gain</label><input id="studioGain4" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan4">Pan</label><input id="studioPan4" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div>
+</div>
+<div class="btnrow"><button class="btn primary" id="studioPlay">Play enabled layers</button><button class="btn" id="studioRefresh">Apply layer settings</button></div></div>
+<div class="grid2">
+ <div class="panel"><h4>5-band spectral shaping</h4><div class="sub">Digital equaliser on the combined output</div>
+ <div class="control"><label for="studioEq0">125 Hz · <span id="studioEqText0">0 dB</span></label><input type="range" id="studioEq0" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq1">500 Hz · <span id="studioEqText1">0 dB</span></label><input type="range" id="studioEq1" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq2">1000 Hz · <span id="studioEqText2">0 dB</span></label><input type="range" id="studioEq2" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq3">4000 Hz · <span id="studioEqText3">0 dB</span></label><input type="range" id="studioEq3" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq4">8000 Hz · <span id="studioEqText4">0 dB</span></label><input type="range" id="studioEq4" min="-12" max="12" step="1" value="0"></div>
+ <button class="btn" id="studioEqReset">Reset equaliser</button></div>
+ <div class="panel"><h4>Live spectrum monitor</h4><div class="sub">Relative digital spectrum; not an acoustic analyser</div><canvas id="studioSpectrum" width="640" height="220" style="width:100%;background:#0b1424;border-radius:10px"></canvas><div class="helper" id="studioSpectrumStatus">Start playback to view spectrum.</div></div>
+</div>
+<div class="helper">Layer summation can increase peak level. The engine applies a master ceiling and a short envelope, but this is not a substitute for an independent limiter, calibrated output chain or acoustic safety validation. No dB SPL/dB HL value is inferred.</div>
+</div><div class="soundgrid">
 <div class="soundcard"><h4>Narrow-band noise (NBN)</h4><p>Noise energy concentrated around a selected centre frequency and bandwidth.</p><span class="badge">CENTRE-FREQUENCY BASED</span><div class="control"><label for="nbnFreq">Centre frequency (Hz)</label><input id="nbnFreq" class="select" type="number" value="4000" min="125" max="12000"></div><div class="control"><label for="nbnBw">Bandwidth</label><select class="select" id="nbnBw"><option value=".25">1/4 octave</option><option value=".5" selected>1/2 octave</option><option value="1">1 octave</option></select></div><button class="btn primary soundbtn" data-sound="nbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Broadband noise (BBN)</h4><p>Broad-spectrum noise; can be shaped or filtered in a calibrated clinical system.</p><span class="badge">BROAD SPECTRUM</span><div class="control"><label for="bbnColor">Noise character</label><select class="select" id="bbnColor"><option value="white">White noise</option><option value="pink">Pink noise</option><option value="brown">Brown noise</option></select></div><div class="helper">Uses the shared relative output control below, like the other sound types.</div><button class="btn primary soundbtn" data-sound="bbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Notched noise</h4><p>Broadband noise with a spectral gap around the tinnitus pitch. Research protocols differ in notch width, dose and duration.</p><span class="badge">SPECTRAL NOTCH</span><div class="control"><label for="notchFreq">Notch centre (Hz)</label><input id="notchFreq" class="select" type="number" min="125" max="12000" value="4000"></div><div class="control"><label for="notchWidth">Notch width (octaves)</label><select id="notchWidth" class="select"><option value=".5">0.5 octave</option><option value="1" selected>1 octave</option><option value="1.5">1.5 octaves</option></select></div><button class="btn primary soundbtn" data-sound="notched">▶ Start signal</button></div>
@@ -508,6 +554,64 @@ $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){no
 $('outcomeItems').addEventListener('change',calculateOutcomeLive);$('outcomeReset').onclick=()=>{renderOutcomeItems();$('outcomeStatus').textContent='Responses cleared'};renderOutcomeItems();
 $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){notify('Complete the required number of responses before saving a valid score');return}state.outcomes={...result,language:$('outcomeLanguage').value,date:$('outcomeDate').value,notes:$('outcomeNotes').value};$('outcomeStatus').textContent='Saved · '+result.instrument+' '+result.score+'/100';refresh();notify('Calculated outcome saved')};
 
+
+/* Advanced sound studio: independent multi-layer Web Audio graph. */
+(function(){
+ const by=id=>document.getElementById(id),tracks=[],eqFreq=[125,500,1000,4000,8000];
+ let ac=null,master=null,analyser=null,eqNodes=[],raf=0,stopTimer=null,playing=false;
+ function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();buildGraph()}if(ac.state==='suspended')ac.resume();return ac}
+ function buildGraph(){
+  master=ac.createGain();master.gain.value=+by('studioMaster').value;
+  eqNodes=eqFreq.map((f,i)=>{const n=ac.createBiquadFilter();n.type='peaking';n.frequency.value=f;n.Q.value=1;n.gain.value=+by('studioEq'+i).value;return n});
+  eqNodes.reduce((prev,node)=>{prev.connect(node);return node},master);
+  analyser=ac.createAnalyser();analyser.fftSize=2048;eqNodes[4].connect(analyser);analyser.connect(ac.destination);
+  tracks.length=0;
+  for(let i=1;i<=4;i++){const g=ac.createGain(),pan=ac.createStereoPanner();g.connect(pan);pan.connect(master);tracks.push({g,pan,source:null,filters:[]})}
+ }
+ function stop(){
+  if(!ac)return;
+  if(stopTimer){clearTimeout(stopTimer);stopTimer=null}
+  tracks.forEach(t=>{try{t.source?.stop()}catch(e){};try{t.source?.disconnect()}catch(e){};t.filters.forEach(f=>{try{f.disconnect()}catch(e){}});t.source=null;t.filters=[];t.g.gain.cancelScheduledValues(ac.currentTime);t.g.gain.setTargetAtTime(0,ac.currentTime,.01)});
+  master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(0,ac.currentTime,.01);playing=false;
+  by('studioSpectrumStatus').textContent='Stopped.';
+ }
+ function makeSource(i){
+  const t=tracks[i],n=i+1,type=by('studioType'+n).value,freq=Math.max(20,Math.min(ac.sampleRate*.45,+by('studioFreq'+n).value||1000)),bw=Math.max(.05,Math.min(6,+by('studioBw'+n).value||1));
+  let src;
+  if(type==='tone'){src=ac.createOscillator();src.type='sine';src.frequency.value=freq}
+  else{
+   const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let p=0,prev=0;
+   for(let k=0;k<len;k++){const w=Math.random()*2-1;if(type==='pink'){p=.985*p+.015*w;d[k]=p}else if(type==='brown'){p=(p+.02*w)/1.02;d[k]=p}else if(type==='violet'){d[k]=w-prev;prev=w}else d[k]=w}
+   let rms=0;for(let k=0;k<len;k++)rms+=d[k]*d[k];rms=Math.sqrt(rms/len)||1;for(let k=0;k<len;k++)d[k]=d[k]/rms*.2;
+   src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  }
+  let node=src;
+  if(type==='nbn'||type==='band'){
+   const lo=Math.max(20,freq*Math.pow(2,-bw/2)),hi=Math.min(ac.sampleRate*.45,freq*Math.pow(2,bw/2));
+   const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=lo;hp.Q.value=.707;lp.type='lowpass';lp.frequency.value=hi;lp.Q.value=.707;
+   node.connect(hp);hp.connect(lp);node=lp;t.filters=[hp,lp];
+  }
+  node.connect(t.g);t.source=src;return src;
+ }
+ function start(){
+  const c=audio();stop();const mode=by('studioRoute').value,masterGain=Math.min(.35,Math.max(0,+by('studioMaster').value));
+  master.gain.cancelScheduledValues(c.currentTime);master.gain.setValueAtTime(0,c.currentTime);master.gain.linearRampToValueAtTime(masterGain,c.currentTime+Math.max(.001,+by('studioRise').value/1000));
+  tracks.forEach((t,i)=>{const n=i+1;if(!by('studioOn'+n).checked)return;makeSource(i);t.pan.pan.value=mode==='left'?-1:mode==='right'?1:Math.max(-1,Math.min(1,+by('studioPan'+n).value));const level=Math.min(.5,Math.max(0,+by('studioGain'+n).value));t.g.gain.setValueAtTime(0,c.currentTime);t.g.gain.linearRampToValueAtTime(level,c.currentTime+Math.max(.001,+by('studioRise').value/1000));t.source.start()});
+  const dur=Math.max(0,+by('studioDuration').value);if(dur>0)stopTimer=setTimeout(stop,dur*1000);
+  playing=true;by('studioSpectrumStatus').textContent='Live digital output spectrum · sample rate '+c.sampleRate+' Hz';draw();
+ }
+ function draw(){
+  if(!playing||!analyser)return;const canvas=by('studioSpectrum'),ctx=canvas.getContext('2d'),data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0b1424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#5bd1b5';ctx.lineWidth=2;ctx.beginPath();data.forEach((v,i)=>{const x=i/(data.length-1)*canvas.width,y=canvas.height-(v/255)*canvas.height;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();raf=requestAnimationFrame(draw);
+ }
+ by('studioPlay').onclick=start;by('studioStop').onclick=()=>{stop();cancelAnimationFrame(raf)};
+ by('studioRefresh').onclick=()=>{if(playing)start()};
+ by('studioMaster').oninput=()=>{by('studioMasterText').textContent=(+by('studioMaster').value).toFixed(3)+' linear gain';if(master)master.gain.setTargetAtTime(+by('studioMaster').value,ac.currentTime,.02)};
+ by('studioRoute').onchange=()=>{if(playing)start()};
+ by('studioEqReset').onclick=()=>eqFreq.forEach((f,i)=>{by('studioEq'+i).value=0;by('studioEqText'+i).textContent='0 dB';if(eqNodes[i])eqNodes[i].gain.value=0});
+ eqFreq.forEach((f,i)=>by('studioEq'+i).oninput=()=>{by('studioEqText'+i).textContent=by('studioEq'+i).value+' dB';if(eqNodes[i])eqNodes[i].gain.setTargetAtTime(+by('studioEq'+i).value,ac.currentTime,.02)});
+ by('studioMasterText').textContent=(+by('studioMaster').value).toFixed(3)+' linear gain';
+ window.addEventListener('pagehide',()=>{stop();if(ac)ac.close()});
+})();
 window.addEventListener('pagehide',()=>{stopAllSounds();if(riInterval)clearInterval(riInterval)});
 })();
 </script>
