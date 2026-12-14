@@ -341,7 +341,7 @@ function stopSound(){
  if(noiseFilter){try{noiseFilter.disconnect()}catch(e){}noiseFilter=null}
  if(activeOutput){try{activeOutput.disconnect()}catch(e){}activeOutput=null}
 }
-function relativeDigitalGain(level){const v=Math.max(0,Math.min(20,Number(level)||0));return v===0?0:.08+(v-1)*(0.77/19)}
+function relativeDigitalGain(level){const v=Math.max(0,Math.min(20,Number(level)||0));return v===0?0:.22+(v-1)*(0.68/19)}
 function safeGain(c,level){const g=c.createGain(),route=outputRoute(c);g.gain.value=relativeDigitalGain(level);g.connect(route);activeGains.push(g);gain=g;return g}
 function startEnvelope(c,g,level,durationOverride=null){
  const t=timingSettings(),now=c.currentTime,duration=durationOverride??t.duration;
@@ -386,7 +386,7 @@ function makeNoise(kind,level=2,center=4000,bw=.5,notch=false,extraFilter=null){
   else v=w;
   data[i]=v;previous+=v*v;
  }
- const rms=Math.sqrt(previous/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.22;
+ const rms=Math.sqrt(previous/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.28;
  noiseSource=c.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;activeNodes.push(noiseSource);
  let node=noiseSource;const nyquist=c.sampleRate/2;
  if(kind==='nbn'){
@@ -487,7 +487,7 @@ function bindToggle(id,fn,label){const b=$(id);b.dataset.originalLabel=label;b.o
 bindToggle('amPlay',()=>playModTone('AM',Math.max(125,Math.min(12000,+$('amCarrier').value)),Math.max(.1,Math.min(20,+$('amRate').value)),+$('amDepth').value||0),'▶ Start AM signal');
 bindToggle('fmPlay',()=>playModTone('FM',Math.max(125,Math.min(12000,+$('fmCarrier').value)),Math.max(.1,Math.min(20,+$('fmRate').value)),+$('fmDeviation').value||0),'▶ Start FM signal');
 bindToggle('noiseModPlay',()=>{makeNoise('pink',currentOutput());const c=ctx(),l=c.createOscillator(),offset=c.createConstantSource(),mod=c.createGain(),depth=Math.max(0,Math.min(1,(+$('noiseModDepth').value||0)/100));l.frequency.value=Math.max(.1,Math.min(20,+$('noiseModRate').value));offset.offset.value=1-depth/2;mod.gain.value=depth/2;l.connect(mod);offset.connect(gain.gain);mod.connect(gain.gain);offset.start();l.start();modNodes=[l,offset,mod]},'▶ Start modulated noise');
-function playFractal(){const c=ctx(),route=outputRoute(c),master=c.createGain();master.gain.value=1;master.connect(route);activeGains.push(master);gain=master;const base=$('fractalPitch').value==='low'?220:$('fractalPitch').value==='high'?660:440,notes=[0,2,4,7,9,12],step=$('fractalTempo').value==='slow'?1.8:$('fractalTempo').value==='fast'?.65:1.1,level=relativeDigitalGain(currentOutput());let stopped=false;function next(){if(stopped||!master)return;const now=c.currentTime,n=notes[Math.floor(Math.random()*notes.length)]*(Math.random()<.15?-1:1),o=c.createOscillator(),voice=c.createGain();o.type='sine';o.frequency.setValueAtTime(base*Math.pow(2,n/12),now);voice.gain.setValueAtTime(.00001,now);voice.gain.linearRampToValueAtTime(level,now+.12);voice.gain.setTargetAtTime(.00001,now+Math.max(.15,step-.18),.045);o.connect(voice);voice.connect(master);activeNodes.push(o);o.onended=()=>{try{o.disconnect();voice.disconnect()}catch(e){}activeNodes=activeNodes.filter(x=>x!==o)};o.start(now);o.stop(now+step);fractalTimer=setTimeout(next,step*1000)}next()}
+function playFractal(){const c=ctx(),route=outputRoute(c),master=c.createGain();master.gain.value=relativeDigitalGain(currentOutput());master.connect(route);activeGains.push(master);gain=master;const base=$('fractalPitch').value==='low'?220:$('fractalPitch').value==='high'?660:440,notes=[0,2,4,7,9,12],step=$('fractalTempo').value==='slow'?1.8:$('fractalTempo').value==='fast'?.65:1.1;let stopped=false;function next(){if(stopped||!master)return;const now=c.currentTime,n=notes[Math.floor(Math.random()*notes.length)]*(Math.random()<.15?-1:1),o=c.createOscillator(),voice=c.createGain();o.type='sine';o.frequency.setValueAtTime(base*Math.pow(2,n/12),now);voice.gain.setValueAtTime(.00001,now);voice.gain.linearRampToValueAtTime(.72,now+.12);voice.gain.setTargetAtTime(.00001,now+Math.max(.15,step-.18),.045);o.connect(voice);voice.connect(master);activeNodes.push(o);o.onended=()=>{try{o.disconnect();voice.disconnect()}catch(e){}activeNodes=activeNodes.filter(x=>x!==o)};o.start(now);o.stop(now+step);fractalTimer=setTimeout(next,step*1000)}next()}
 bindToggle('fractalPlay',playFractal,'▶ Start fractal-inspired sequence');
 $('soundOutputLevel').oninput=updateSoundOutput;$('soundLevelDown').onclick=()=>{$('soundOutputLevel').value=Math.max(1,currentOutput()-1);updateSoundOutput()};$('soundLevelUp').onclick=()=>{$('soundOutputLevel').value=Math.min(20,currentOutput()+1);updateSoundOutput()};$('soundStopAll').onclick=stopAllSounds;updateSoundOutput();
 function maskingReference(){if($('maskReferenceMode').value==='manual')return $('maskManualReference').value===''?null:+$('maskManualReference').value;if($('maskReferenceMode').value==='saved'){if(state.loud&&Number.isFinite(+state.loud.sl))return +state.loud.sl;if(state.loudMask&&Number.isFinite(+state.loudMask.sl))return +state.loudMask.sl}return null}
