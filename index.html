@@ -108,7 +108,15 @@
 <section id="page-therapy" class="page hidden">
 <div class="pagehead"><div><h2>Sound options</h2><p>Compare sound approaches for clinician–patient discussion</p></div><span class="tag">MANAGEMENT</span></div>
 <div class="notice" style="margin-top:0"><div>ⓘ</div><div><strong>Sound therapy is individualised.</strong> These are demonstration generators, not prescribed treatment. Evidence and response vary; discuss hearing status, sound tolerance, goals and patient preference. Notched-noise approaches are protocol-dependent and are not established as a universal tinnitus treatment.</div></div>
-<div class="soundgrid">
+<div class="panel" style="margin-bottom:14px"><div class="panelhead"><div><h3>Stimulus delivery controls</h3><div class="sub">Shared presentation settings for generated sound demonstrations</div></div><span class="badge">DIGITAL ROUTING ONLY</span></div>
+<div class="grid3">
+<div class="control"><label for="stereoEar">Output channel</label><select id="stereoEar" class="select"><option value="both">Both channels (mono centre)</option><option value="left">Left channel only</option><option value="right">Right channel only</option></select></div>
+<div class="control"><label for="stimDuration">Stimulus duration (seconds; 0 = continuous)</label><input id="stimDuration" class="select" type="number" min="0" max="600" step=".1" value="0"></div>
+<div class="control"><label for="stimRise">Rise time (seconds)</label><input id="stimRise" class="select" type="number" min=".005" max="2" step=".005" value=".02"></div>
+<div class="control"><label for="stimFall">Fall time (seconds)</label><input id="stimFall" class="select" type="number" min=".005" max="2" step=".005" value=".02"></div>
+<div class="control"><label for="pulseOn">Pulse ON time (seconds; 0 = steady)</label><input id="pulseOn" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
+<div class="control"><label for="pulseOff">Pulse OFF time (seconds)</label><input id="pulseOff" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
+</div><div class="helper">Left/right selection routes the same digital stimulus to one browser output channel; it does not guarantee ear-specific acoustic isolation because headphones, drivers, fit and cross-talk vary. Timing is scheduled in the Web Audio graph and must be verified with loopback/acoustic measurements for research protocols.</div></div><div class="soundgrid">
 <div class="soundcard"><h4>Narrow-band noise (NBN)</h4><p>Noise energy concentrated around a selected centre frequency and bandwidth.</p><span class="badge">CENTRE-FREQUENCY BASED</span><div class="control"><label for="nbnFreq">Centre frequency (Hz)</label><input id="nbnFreq" class="select" type="number" value="4000" min="125" max="12000"></div><div class="control"><label for="nbnBw">Bandwidth</label><select class="select" id="nbnBw"><option value=".25">1/4 octave</option><option value=".5" selected>1/2 octave</option><option value="1">1 octave</option></select></div><button class="btn primary soundbtn" data-sound="nbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Broadband noise (BBN)</h4><p>Broad-spectrum noise; can be shaped or filtered in a calibrated clinical system.</p><span class="badge">BROAD SPECTRUM</span><div class="control"><label for="bbnColor">Noise character</label><select class="select" id="bbnColor"><option value="white">White noise</option><option value="pink">Pink noise</option><option value="brown">Brown noise</option></select></div><div class="helper">Uses the shared relative output control below, like the other sound types.</div><button class="btn primary soundbtn" data-sound="bbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Notched noise</h4><p>Broadband noise with a spectral gap around the tinnitus pitch. Research protocols differ in notch width, dose and duration.</p><span class="badge">SPECTRAL NOTCH</span><div class="control"><label for="notchFreq">Notch centre (Hz)</label><input id="notchFreq" class="select" type="number" min="125" max="12000" value="4000"></div><div class="control"><label for="notchWidth">Notch width (octaves)</label><select id="notchWidth" class="select"><option value=".5">0.5 octave</option><option value="1" selected>1 octave</option><option value="1.5">1.5 octaves</option></select></div><button class="btn primary soundbtn" data-sound="notched">▶ Start signal</button></div>
@@ -211,14 +219,100 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 function ctx(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
-function stopSound(){if(osc){try{osc.stop()}catch(e){}osc=null}if(noiseSource){try{noiseSource.stop()}catch(e){}noiseSource=null}if(gain){try{gain.disconnect()}catch(e){}gain=null}if(noiseFilter){try{noiseFilter.disconnect()}catch(e){}noiseFilter=null}}
+let activeNodes=[],activeTimers=[],activeStops=[],activeGains=[];
+let outputLeft=null,outputRight=null,activeOutput=null;
+function outputRoute(c){
+ const mode=$('stereoEar')?.value||'both',pan=c.createStereoPanner();
+ pan.pan.value=mode==='left'?-1:mode==='right'?1:0;
+ const g=c.createGain();g.gain.value=1;pan.connect(g);g.connect(c.destination);
+ outputLeft=mode==='left'?pan:null;outputRight=mode==='right'?pan:null;activeOutput=pan;
+ return g;
+}
+function attachOutput(c,node,level){
+ const g=c.createGain(),route=outputRoute(c);
+ g.gain.setValueAtTime(0,c.currentTime);node.connect(g);g.connect(route);
+ const t=timingSettings(),now=c.currentTime;
+ g.gain.linearRampToValueAtTime(relativeDigitalGain(level),now+t.rise);
+ activeGains.push(g);gain=g;
+ if(t.duration>0){const end=now+t.duration;g.gain.setValueAtTime(relativeDigitalGain(level),Math.max(now+t.rise,end-t.fall));g.gain.linearRampToValueAtTime(0,end);activeStops.push(end)}
+ return g;
+}
+function timingSettings(){
+ const duration=Math.max(0,+($('stimDuration')?.value||0));
+ const rise=Math.max(.005,Math.min(2,+($('stimRise')?.value||.02)));
+ const fall=Math.max(.005,Math.min(2,+($('stimFall')?.value||.02)));
+ return {duration,rise,fall};
+}
+function stopSound(){
+ const c=audioCtx,now=c?.currentTime||0;
+ activeGains.forEach(g=>{try{g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.012)}catch(e){}});
+ activeNodes.forEach(n=>{try{n.stop(now+.06)}catch(e){}try{n.disconnect()}catch(e){}});
+ activeTimers.forEach(t=>clearTimeout(t));activeStops.forEach(t=>{});
+ activeNodes=[];activeTimers=[];activeStops=[];activeGains=[];
+ if(osc){try{osc.stop(now+.06)}catch(e){}osc=null}
+ if(noiseSource){try{noiseSource.stop(now+.06)}catch(e){}noiseSource=null}
+ if(gain){try{gain.disconnect()}catch(e){}gain=null}
+ if(noiseFilter){try{noiseFilter.disconnect()}catch(e){}noiseFilter=null}
+ if(activeOutput){try{activeOutput.disconnect()}catch(e){}activeOutput=null}
+}
 function relativeDigitalGain(level){const v=Math.max(0,Math.min(20,Number(level)||0));return v===0?0:.004+(v-1)*(0.116/19)}
-function safeGain(c,level){const g=c.createGain();g.gain.value=relativeDigitalGain(level);g.connect(c.destination);return g}
-function playTone(freq,level=3){stopSound();const c=ctx();osc=c.createOscillator();osc.type='sine';osc.frequency.value=Math.max(20,Math.min(c.sampleRate/2-100,Number(freq)||1000));gain=safeGain(c,level);gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(relativeDigitalGain(level),c.currentTime+.012);osc.connect(gain);osc.start()}
-function makeNoise(kind,level=2,center=4000,bw=.5,notch=false,extraFilter=null){stopSound();const c=ctx(),len=2*c.sampleRate,buffer=c.createBuffer(1,len,c.sampleRate),data=buffer.getChannelData(0);let last=0,sumSq=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;let v;if(kind==='pink'){last=.985*last+.015*w;v=last}else if(kind==='brown'){last=(last+.02*w)/1.02;v=last}else v=w;data[i]=v;sumSq+=v*v}const rms=Math.sqrt(sumSq/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.35;
-noiseSource=c.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;let node=noiseSource;
-if(kind==='nbn'||notch||extraFilter){const f=c.createBiquadFilter();f.type=notch?'notch':kind==='nbn'?'bandpass':extraFilter;f.frequency.value=center;f.Q.value=(kind==='nbn'||notch)?1/(2*Math.sinh(Math.LN2/2*Math.max(.1,bw))):.707;node.connect(f);noiseFilter=f;node=f}
-gain=safeGain(c,level);node.connect(gain);noiseSource.start()}
+function safeGain(c,level){const g=c.createGain(),route=outputRoute(c);g.gain.value=relativeDigitalGain(level);g.connect(route);activeGains.push(g);gain=g;return g}
+function startEnvelope(c,g,level,durationOverride=null){
+ const t=timingSettings(),now=c.currentTime,duration=durationOverride??t.duration;
+ const finalGain=relativeDigitalGain(level),rise=Math.min(t.rise,duration>0?duration/2:t.rise),fall=Math.min(t.fall,duration>0?duration/2:t.fall);
+ g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(finalGain,now+rise);
+ if(duration>0){const end=now+duration;g.gain.setValueAtTime(finalGain,Math.max(now+rise,end-fall));g.gain.linearRampToValueAtTime(0,end);return end}
+ return null;
+}
+function schedulePulseGate(c,g){
+ const on=Math.max(.02,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
+ if(off<=0)return;
+ const t=timingSettings(),level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime+t.rise;
+ const timer=setInterval(()=>{if(!activeGains.includes(g)){clearInterval(timer);return}
+   const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle;
+   const edge=Math.min(.015,on/4,off/4||.015),target=phase<on?level:0;
+   const current=g.gain.value;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(target,now,edge);
+ },Math.max(10,Math.min(30,cycle*250)));
+ activeTimers.push(timer);
+}
+function playTone(freq,level=3){
+ stopSound();const c=ctx(),o=c.createOscillator();osc=o;activeNodes.push(o);
+ o.type='sine';o.frequency.value=Math.max(20,Math.min(c.sampleRate/2-100,Number(freq)||1000));
+ const g=c.createGain();const end=startEnvelope(c,g,level);const route=outputRoute(c);o.connect(g);g.connect(route);activeGains.push(g);gain=g;o.start();
+ if(end){o.stop(end+.01);activeTimers.push(setTimeout(()=>{try{o.disconnect()}catch(e){}},(end-c.currentTime+0.1)*1000))}
+ schedulePulseGate(c,g);
+}
+function makeNoise(kind,level=2,center=4000,bw=.5,notch=false,extraFilter=null){
+ stopSound();const c=ctx(),len=Math.min(c.sampleRate*2,192000),buffer=c.createBuffer(1,len,c.sampleRate),data=buffer.getChannelData(0);
+ let last=0,previous=0;
+ for(let i=0;i<len;i++){
+  const w=Math.random()*2-1;let v;
+  if(kind==='pink'){last=.985*last+.015*w;v=last}
+  else if(kind==='brown'){last=(last+.02*w)/1.02;v=last}
+  else if(kind==='white')v=w;
+  else v=w;
+  data[i]=v;previous+=v*v;
+ }
+ const rms=Math.sqrt(previous/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.22;
+ noiseSource=c.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;activeNodes.push(noiseSource);
+ let node=noiseSource;const nyquist=c.sampleRate/2;
+ if(kind==='nbn'){
+  const low=Math.max(20,center*Math.pow(2,-bw/2)),high=Math.min(nyquist*.95,center*Math.pow(2,bw/2));
+  const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=low;hp.Q.value=.707;
+  lp.type='lowpass';lp.frequency.value=high;lp.Q.value=.707;node.connect(hp);hp.connect(lp);node=lp;noiseFilter=lp;
+ }else if(notch){
+  const width=Math.max(.05,bw),low=Math.max(20,center*Math.pow(2,-width/2)),high=Math.min(nyquist*.95,center*Math.pow(2,width/2));
+  const hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),sum=c.createGain(),direct=c.createGain(),band=c.createGain();
+  hp.type='highpass';hp.frequency.value=low;lp.type='lowpass';lp.frequency.value=high;
+  node.connect(direct);node.connect(hp);hp.connect(lp);lp.connect(band);direct.gain.value=1;band.gain.value=-1;
+  const notchSum=c.createGain();direct.connect(notchSum);band.connect(notchSum);node=notchSum;noiseFilter=notchSum;
+ }else if(extraFilter){
+  const f=c.createBiquadFilter();f.type=extraFilter;f.frequency.value=center;f.Q.value=.707;node.connect(f);node=f;noiseFilter=f;
+ }
+ const g=c.createGain(),end=startEnvelope(c,g,level);const route=outputRoute(c);node.connect(g);g.connect(route);activeGains.push(g);gain=g;noiseSource.start();
+ if(end){noiseSource.stop(end+.02)}
+ schedulePulseGate(c,g);
+}
 function logFreq(x){return 125*Math.pow(12000/125,x/1000)}
 function pitchSet(v){const f=logFreq(+v);$('pitchDisplay').textContent=Math.round(f).toLocaleString();const cycles=6,pts=[];for(let i=0;i<=320;i++){const y=27-Math.sin(i/320*cycles*2*Math.PI)*16;pts.push((i===0?'M':'L')+i+' '+y.toFixed(2))}$('wavePath').setAttribute('d',pts.join(' '))}
 $('pitchRange').addEventListener('input',e=>pitchSet(e.target.value));pitchSet(500);
