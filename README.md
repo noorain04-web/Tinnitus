@@ -36,3 +36,13 @@ No build step is required; `index.html` is the entry point.
 
 ## Privacy
 No backend or server storage is included. Data stays in the current page session and is lost on refresh/close. Reports are downloaded locally. Avoid unnecessary identifiable patient data.
+
+
+## Audio generation improvements (feature branch)
+The feature branch `feature/spectral-audio-stereo-calibration` adds Web Audio channel routing (left, right or both), configurable duration and rise/fall envelope settings, and optional pulse timing. Narrow-band noise now uses explicit high-pass and low-pass band edges derived from the selected centre frequency and octave bandwidth. Notched noise uses a parallel direct-minus-band-limited path to create a configurable spectral rejection region.
+
+These are digital signal-generation improvements, not evidence of acoustic or clinical accuracy. Filter responses depend on browser implementation, sample rate and the transducer/playback chain. Validate the generated waveform and spectrum using captured digital loopback and a calibrated acoustic measurement chain. The browser's relative output scale is not SPL, dB HL or dB SL.
+
+The advanced tools also include an acoustic validation record for the exact transducer, output device, coupler/ear simulator, measurement microphone, calibration traceability, channel checks, frequency coverage, response dataset and measured results. This form stores evidence supplied by the operator; it does not conduct measurements, calculate correction factors or calibrate equipment.
+
+For clinical transducer-specific calibration, measure each exact channel/transducer configuration using the appropriate coupler or ear simulator, a calibrated measurement microphone/analyzer and applicable reference-equivalent threshold data. Record frequency response, level linearity, distortion, noise floor, channel balance/separation and uncertainty. Verify timing (duration, rise/fall, pulse periods) on the actual output path. Do not infer these properties from browser settings alone.
