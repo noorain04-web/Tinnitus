@@ -36,3 +36,25 @@ No build step is required; `index.html` is the entry point.
 
 ## Privacy
 No backend or server storage is included. Data stays in the current page session and is lost on refresh/close. Reports are downloaded locally. Avoid unnecessary identifiable patient data.
+
+
+## Audio generation improvements (feature branch)
+The feature branch `feature/spectral-audio-stereo-calibration` adds Web Audio channel routing (left, right or both), configurable duration and rise/fall envelope settings, and optional pulse timing. Narrow-band noise now uses explicit high-pass and low-pass band edges derived from the selected centre frequency and octave bandwidth. Notched noise uses a parallel direct-minus-band-limited path to create a configurable spectral rejection region.
+
+These are digital signal-generation improvements, not evidence of acoustic or clinical accuracy. Filter responses depend on browser implementation, sample rate and the transducer/playback chain. Validate the generated waveform and spectrum using captured digital loopback and a calibrated acoustic measurement chain. The browser's relative output scale is not SPL, dB HL or dB SL.
+
+The advanced tools also include an acoustic validation record for the exact transducer, output device, coupler/ear simulator, measurement microphone, calibration traceability, channel checks, frequency coverage, response dataset and measured results. This form stores evidence supplied by the operator; it does not conduct measurements, calculate correction factors or calibrate equipment.
+
+For clinical transducer-specific calibration, measure each exact channel/transducer configuration using the appropriate coupler or ear simulator, a calibrated measurement microphone/analyzer and applicable reference-equivalent threshold data. Record frequency response, level linearity, distortion, noise floor, channel balance/separation and uncertainty. Verify timing (duration, rise/fall, pulse periods) on the actual output path. Do not infer these properties from browser settings alone.
+
+
+## Expanded five-stage development (feature branch)
+The feature branch adds an advanced sound studio with four independently enabled layers, per-layer signal type/frequency/bandwidth/gain/pan controls, five-band digital equalisation, left/right/stereo routing, configurable duration and rise/fall timing, pulse settings and a live digital spectrum display. Signal options include white, pink, brown and violet noise, pure tones, band-limited/NBN and cascaded notched-noise demonstrations. Filter shapes and colour-noise slopes are implementation approximations and must be measured; the spectrum display is a digital analyser, not a coupler microphone measurement.
+
+The assessment workflow is extended with an exploratory patient-rated frequency-region similarity profile for noise-like tinnitus. It is not an objective tinnitus measurement or validated diagnostic test. Use authorised, validated outcome questionnaires and preserve their validated language/version and scoring instructions.
+
+The sound-management studio supports multi-layer soundscapes and a five-band EQ. Layer summation, device processing and transducer response can change the acoustic output. Digital master/track gains are not dB SPL, dB HL or dB SL.
+
+A measured output reference-point form stores operator-entered data for one frequency and one exact playback chain. It does not create a full frequency-response correction, apply RETSPLs or establish dB HL. The bench-validation checklist records external test evidence for frequency, spectrum, output level, timing, channel performance, distortion/noise, repeatability and safety. Marking a checklist item does not independently verify it.
+
+See `VALIDATION_PROTOCOL.md` for the recommended digital and acoustic bench-testing procedure. Stage 5 requires external instruments and a qualified reviewer; it cannot be completed by browser software alone.

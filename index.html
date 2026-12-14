@@ -108,7 +108,81 @@
 <section id="page-therapy" class="page hidden">
 <div class="pagehead"><div><h2>Sound options</h2><p>Compare sound approaches for clinician–patient discussion</p></div><span class="tag">MANAGEMENT</span></div>
 <div class="notice" style="margin-top:0"><div>ⓘ</div><div><strong>Sound therapy is individualised.</strong> These are demonstration generators, not prescribed treatment. Evidence and response vary; discuss hearing status, sound tolerance, goals and patient preference. Notched-noise approaches are protocol-dependent and are not established as a universal tinnitus treatment.</div></div>
-<div class="soundgrid">
+<div class="panel" style="margin-bottom:14px"><div class="panelhead"><div><h3>Stimulus delivery controls</h3><div class="sub">Shared presentation settings for generated sound demonstrations</div></div><span class="badge">DIGITAL ROUTING ONLY</span></div>
+<div class="grid3">
+<div class="control"><label for="stereoEar">Output channel</label><select id="stereoEar" class="select"><option value="both">Both channels (mono centre)</option><option value="left">Left channel only</option><option value="right">Right channel only</option></select></div>
+<div class="control"><label for="stimDuration">Stimulus duration (seconds; 0 = continuous)</label><input id="stimDuration" class="select" type="number" min="0" max="600" step=".1" value="0"></div>
+<div class="control"><label for="stimRise">Rise time (seconds)</label><input id="stimRise" class="select" type="number" min=".005" max="2" step=".005" value=".02"></div>
+<div class="control"><label for="stimFall">Fall time (seconds)</label><input id="stimFall" class="select" type="number" min=".005" max="2" step=".005" value=".02"></div>
+<div class="control"><label for="pulseOn">Pulse ON time (seconds; 0 = steady)</label><input id="pulseOn" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
+<div class="control"><label for="pulseOff">Pulse OFF time (seconds)</label><input id="pulseOff" class="select" type="number" min="0" max="60" step=".01" value="0"></div>
+</div><div class="helper">Left/right selection routes the same digital stimulus to one browser output channel; it does not guarantee ear-specific acoustic isolation because headphones, drivers, fit and cross-talk vary. Timing is scheduled in the Web Audio graph and must be verified with loopback/acoustic measurements for research protocols.</div></div><div class="panel" id="advancedStudio" style="margin:14px 0">
+<div class="panelhead"><div><h3>Advanced sound studio · multichannel signal lab</h3><div class="sub">Independent layers, per-ear routing, spectral shaping and real-time spectrum monitor</div></div><span class="badge">DIGITAL SIGNAL LAB</span></div>
+<div class="notice" style="margin-top:0"><div>ⓘ</div><div><strong>Not a calibrated treatment device.</strong> Master and track levels are digital gain controls only. The spectrum display is an estimate of the digital output, not acoustic SPL at the eardrum. Begin at low device volume.</div></div>
+<div class="grid3">
+ <div class="control"><label for="studioMaster">Master output (digital)</label><input id="studioMaster" type="range" min="0" max="0.35" step=".005" value=".04"><span id="studioMasterText" class="helper">0.040 linear gain</span></div>
+ <div class="control"><label for="studioRoute">Output routing</label><select id="studioRoute" class="select"><option value="stereo">Stereo / centre</option><option value="left">Left only</option><option value="right">Right only</option></select></div>
+ <div class="control"><label for="studioDuration">Auto-stop duration (seconds; 0 = continuous)</label><input id="studioDuration" class="select" type="number" min="0" max="600" value="0"></div>
+</div>
+<div class="grid2">
+ <div class="control"><label for="studioRise">Rise time (ms)</label><input id="studioRise" class="select" type="number" min="1" max="2000" value="20"></div>
+ <div class="control"><label for="studioFall">Fall time (ms)</label><input id="studioFall" class="select" type="number" min="1" max="2000" value="20"></div>
+ <div class="control"><label for="studioPulseOn">Pulse ON (ms; 0 = steady)</label><input id="studioPulseOn" class="select" type="number" min="0" max="60000" value="0"></div>
+ <div class="control"><label for="studioPulseOff">Pulse OFF (ms)</label><input id="studioPulseOff" class="select" type="number" min="0" max="60000" value="0"></div>
+</div>
+<div class="panel" style="margin-top:12px"><div class="panelhead"><div><h4>Independent sound layers</h4><div class="sub">Enable up to four simultaneous signal layers</div></div><button class="btn danger" id="studioStop">Stop all layers</button></div>
+<div class="grid2" id="studioTracks">
+ <div class="soundcard"><h4>Layer 1</h4><label><input type="checkbox" id="studioOn1"> Enable layer</label>
+ <div class="control"><label for="studioType1">Signal</label><select class="select" id="studioType1"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="notched">Notched noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq1">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq1" type="number" min="20" max="18000" value="1000"></div>
+ <div class="control"><label for="studioBw1">Bandwidth (octaves)</label><input class="select" id="studioBw1" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain1">Layer gain</label><input id="studioGain1" type="range" min="0" max=".5" step=".005" value=".08"></div>
+ <div class="control"><label for="studioPan1">Pan</label><input id="studioPan1" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 2</h4><label><input type="checkbox" id="studioOn2"> Enable layer</label>
+ <div class="control"><label for="studioType2">Signal</label><select class="select" id="studioType2"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq2">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq2" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw2">Bandwidth (octaves)</label><input class="select" id="studioBw2" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain2">Layer gain</label><input id="studioGain2" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan2">Pan</label><input id="studioPan2" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 3</h4><label><input type="checkbox" id="studioOn3"> Enable layer</label>
+ <div class="control"><label for="studioType3">Signal</label><select class="select" id="studioType3"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq3">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq3" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw3">Bandwidth (octaves)</label><input class="select" id="studioBw3" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain3">Layer gain</label><input id="studioGain3" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan3">Pan</label><input id="studioPan3" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div><div class="soundcard"><h4>Layer 4</h4><label><input type="checkbox" id="studioOn4"> Enable layer</label>
+ <div class="control"><label for="studioType4">Signal</label><select class="select" id="studioType4"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioFreq4">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq4" type="number" min="20" max="18000" value="4000"></div>
+ <div class="control"><label for="studioBw4">Bandwidth (octaves)</label><input class="select" id="studioBw4" type="number" min=".05" max="6" step=".05" value="1"></div>
+ <div class="control"><label for="studioGain4">Layer gain</label><input id="studioGain4" type="range" min="0" max=".5" step=".005" value=".04"></div>
+ <div class="control"><label for="studioPan4">Pan</label><input id="studioPan4" type="range" min="-1" max="1" step=".05" value="0"><span class="helper">Left ← Centre → Right</span></div></div>
+</div>
+<div class="btnrow"><button class="btn primary" id="studioPlay">Play enabled layers</button><button class="btn" id="studioRefresh">Apply layer settings</button></div></div>
+<div class="grid2">
+ <div class="panel"><h4>5-band spectral shaping</h4><div class="sub">Digital equaliser on the combined output</div>
+ <div class="control"><label for="studioEq0">125 Hz · <span id="studioEqText0">0 dB</span></label><input type="range" id="studioEq0" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq1">500 Hz · <span id="studioEqText1">0 dB</span></label><input type="range" id="studioEq1" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq2">1000 Hz · <span id="studioEqText2">0 dB</span></label><input type="range" id="studioEq2" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq3">4000 Hz · <span id="studioEqText3">0 dB</span></label><input type="range" id="studioEq3" min="-12" max="12" step="1" value="0"></div><div class="control"><label for="studioEq4">8000 Hz · <span id="studioEqText4">0 dB</span></label><input type="range" id="studioEq4" min="-12" max="12" step="1" value="0"></div>
+ <button class="btn" id="studioEqReset">Reset equaliser</button></div>
+ <div class="panel"><h4>Live spectrum monitor</h4><div class="sub">Relative digital spectrum; not an acoustic analyser</div><canvas id="studioSpectrum" width="640" height="220" style="width:100%;background:#0b1424;border-radius:10px"></canvas><div class="helper" id="studioSpectrumStatus">Start playback to view spectrum.</div></div>
+</div>
+<div class="grid2" style="margin-top:12px">
+<div class="panel"><h4>Stage 2 · Measured output reference point</h4><div class="sub">Document a measured calibration point for one exact chain and frequency</div>
+<div class="control"><label for="studioCalTransducer">Transducer model / serial</label><input id="studioCalTransducer" class="select" placeholder="Exact model and serial"></div>
+<div class="control"><label for="studioCalChain">DAC / amplifier / OS path</label><input id="studioCalChain" class="select" placeholder="Exact output chain"></div>
+<div class="grid2"><div class="control"><label for="studioCalFreq">Test frequency (Hz)</label><input id="studioCalFreq" class="select" type="number" value="1000"></div><div class="control"><label for="studioCalGain">Digital gain during measurement (0–0.35)</label><input id="studioCalGain" class="select" type="number" min=".001" max=".35" step=".001" value=".04"></div></div>
+<div class="control"><label for="studioCalSpl">Measured coupler SPL (dB SPL)</label><input id="studioCalSpl" class="select" type="number" step=".1" placeholder="Measured value only"></div>
+<div class="control"><label for="studioCalFixture">Coupler / ear simulator and microphone certificate</label><input id="studioCalFixture" class="select" placeholder="Fixture, microphone, traceability"></div>
+<div class="control"><label for="studioCalTable">Measured frequency response table (one frequency,dB SPL per line; same digital gain and chain)</label><textarea id="studioCalTable" class="select" rows="4" placeholder="125, measured dB SPL&#10;250, measured dB SPL&#10;500, measured dB SPL&#10;1000, measured dB SPL"></textarea></div>
+<div class="btnrow"><button class="btn" id="studioCalSave">Save measured reference point</button><button class="btn" id="studioCalExport">Export profile JSON</button></div>
+<div class="helper" id="studioCalStatus">No measured reference point saved. This single-point record is not a frequency-response correction, RETSPL conversion or dB HL calibration.</div></div>
+<div class="panel"><h4>Stage 3 · Noise-like tinnitus spectral profile</h4><div class="sub">Patient similarity ratings across frequency regions; exploratory record only</div>
+<div class="grid2"><div class="control"><label for="specMatch250">250 Hz region · similarity (0–10)</label><input id="specMatch250" class="select" type="number" min="0" max="10" value="0"></div><div class="control"><label for="specMatch500">500 Hz region · similarity (0–10)</label><input id="specMatch500" class="select" type="number" min="0" max="10" value="0"></div><div class="control"><label for="specMatch1000">1000 Hz region · similarity (0–10)</label><input id="specMatch1000" class="select" type="number" min="0" max="10" value="0"></div><div class="control"><label for="specMatch2000">2000 Hz region · similarity (0–10)</label><input id="specMatch2000" class="select" type="number" min="0" max="10" value="0"></div><div class="control"><label for="specMatch4000">4000 Hz region · similarity (0–10)</label><input id="specMatch4000" class="select" type="number" min="0" max="10" value="0"></div><div class="control"><label for="specMatch8000">8000 Hz region · similarity (0–10)</label><input id="specMatch8000" class="select" type="number" min="0" max="10" value="0"></div></div>
+<div class="control"><label for="specNotes">Percept description / confidence / masking notes</label><textarea id="specNotes" class="select" rows="2"></textarea></div>
+<div class="btnrow"><button class="btn" id="specSave">Save spectral profile</button></div><div class="helper" id="specStatus">No spectral profile recorded. This is not an objective tinnitus measurement.</div></div>
+</div>
+<div class="panel" style="margin-top:12px"><h4>Stage 5 · Bench validation checklist</h4><div class="sub">Record external verification for the exact browser, output chain and transducer</div>
+<div class="grid2"><label><input type="checkbox" id="benchFreq"> Frequency accuracy / drift measured</label><label><input type="checkbox" id="benchSpectrum"> NBN bandwidth and notch depth measured</label><label><input type="checkbox" id="benchLevel"> Output level linearity and maximum level measured</label><label><input type="checkbox" id="benchTiming"> Duration, rise/fall and pulse timing measured</label><label><input type="checkbox" id="benchChannels"> Left/right isolation and channel balance measured</label><label><input type="checkbox" id="benchDistortion"> THD, noise floor and clipping measured</label><label><input type="checkbox" id="benchRepeat"> Repeatability and uncertainty documented</label><label><input type="checkbox" id="benchSafety"> Output limit and stop behaviour verified</label></div>
+<div class="control"><label for="benchSetup">Browser/version, OS, DAC, transducer, coupler and test equipment</label><textarea id="benchSetup" class="select" rows="2"></textarea></div>
+<div class="control"><label for="benchResults">Measured results, deviations, uncertainty and reviewer</label><textarea id="benchResults" class="select" rows="3"></textarea></div>
+<div class="btnrow"><button class="btn" id="benchSave">Save validation checklist</button><button class="btn primary" id="benchExport">Export validation record</button></div><div class="helper" id="benchStatus">Not bench-validated until measurements are completed and independently reviewed.</div></div>
+<div class="helper">Layer summation can increase peak level. The engine applies a master ceiling and a short envelope, but this is not a substitute for an independent limiter, calibrated output chain or acoustic safety validation. No dB SPL/dB HL value is inferred.</div>
+</div><div class="soundgrid">
 <div class="soundcard"><h4>Narrow-band noise (NBN)</h4><p>Noise energy concentrated around a selected centre frequency and bandwidth.</p><span class="badge">CENTRE-FREQUENCY BASED</span><div class="control"><label for="nbnFreq">Centre frequency (Hz)</label><input id="nbnFreq" class="select" type="number" value="4000" min="125" max="12000"></div><div class="control"><label for="nbnBw">Bandwidth</label><select class="select" id="nbnBw"><option value=".25">1/4 octave</option><option value=".5" selected>1/2 octave</option><option value="1">1 octave</option></select></div><button class="btn primary soundbtn" data-sound="nbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Broadband noise (BBN)</h4><p>Broad-spectrum noise; can be shaped or filtered in a calibrated clinical system.</p><span class="badge">BROAD SPECTRUM</span><div class="control"><label for="bbnColor">Noise character</label><select class="select" id="bbnColor"><option value="white">White noise</option><option value="pink">Pink noise</option><option value="brown">Brown noise</option></select></div><div class="helper">Uses the shared relative output control below, like the other sound types.</div><button class="btn primary soundbtn" data-sound="bbn">▶ Start signal</button></div>
 <div class="soundcard"><h4>Notched noise</h4><p>Broadband noise with a spectral gap around the tinnitus pitch. Research protocols differ in notch width, dose and duration.</p><span class="badge">SPECTRAL NOTCH</span><div class="control"><label for="notchFreq">Notch centre (Hz)</label><input id="notchFreq" class="select" type="number" min="125" max="12000" value="4000"></div><div class="control"><label for="notchWidth">Notch width (octaves)</label><select id="notchWidth" class="select"><option value=".5">0.5 octave</option><option value="1" selected>1 octave</option><option value="1.5">1.5 octaves</option></select></div><button class="btn primary soundbtn" data-sound="notched">▶ Start signal</button></div>
@@ -150,6 +224,26 @@
 <button class="btn" id="hwSave" style="margin-top:10px">Save threshold to audiometry record</button>
 <div class="footnote">Workflow aid only. Follow your clinic's adopted protocol, transducer-specific calibration, masking rules and stopping criteria. Confirm threshold using the accepted repeat-response criterion (commonly response on at least 2 of 3 ascending presentations at the same level). Do not use this interface as an automatic audiometer.</div></div>
 
+
+<div class="panel"><div class="panelhead"><div><h3>Stage 2 · Transducer-specific acoustic validation</h3><div class="sub">Add measured frequency-response and channel verification evidence for each exact output chain</div></div><span class="badge">MEASURED DATA</span></div>
+<div class="helper">Do not enter estimated values. Measure the exact transducer on the specified coupler/ear simulator using a calibrated microphone and documented measurement chain. The browser cannot infer sound pressure at the eardrum.</div>
+<div class="grid3">
+<div class="control"><label for="valTransducer">Exact transducer model / serial</label><input id="valTransducer" class="select" placeholder="Model and serial / asset ID"></div>
+<div class="control"><label for="valOutput">Output device / interface</label><input id="valOutput" class="select" placeholder="DAC / interface and OS"></div>
+<div class="control"><label for="valFixture">Coupler / ear simulator</label><input id="valFixture" class="select" placeholder="Fixture model and standard"></div>
+<div class="control"><label for="valMic">Measurement microphone / system</label><input id="valMic" class="select" placeholder="Calibrated microphone and analyzer"></div>
+<div class="control"><label for="valDate">Measurement date</label><input id="valDate" class="select" type="date"></div>
+<div class="control"><label for="valRef">Calibration certificate / traceability ID</label><input id="valRef" class="select" placeholder="Certificate / lab reference"></div>
+</div>
+<div class="grid2">
+<div class="control"><label for="valLeft">Left-channel verification</label><select id="valLeft" class="select"><option>Not measured</option><option>Pass</option><option>Fail</option></select></div>
+<div class="control"><label for="valRight">Right-channel verification</label><select id="valRight" class="select"><option>Not measured</option><option>Pass</option><option>Fail</option></select></div>
+<div class="control"><label for="valFreqRange">Verified frequency range (Hz)</label><input id="valFreqRange" class="select" placeholder="e.g. 125–8000"></div>
+<div class="control"><label for="valResponse">Frequency response / correction dataset</label><input id="valResponse" class="select" placeholder="File name / dataset version / location"></div>
+</div>
+<div class="control"><label for="valNotes">Measured SPL, distortion, noise floor, channel balance and uncertainty notes</label><textarea id="valNotes" rows="3" class="select" placeholder="Record actual measured results, test level, analyzer settings, repeatability and uncertainty"></textarea></div>
+<div class="btnrow"><button id="valSave" class="btn primary">Save acoustic validation record</button><span id="valStatus" class="tone-meta">No validation record saved</span></div>
+</div>
 <div class="panel"><div class="panelhead"><div><h3>Stage 2 · Transducer calibration profile</h3><div class="sub">Record the equipment and verification details for traceability</div></div><span class="badge">DOCUMENTATION</span></div>
 <div class="grid2"><div class="control"><label for="calTransducer">Transducer make / model</label><input id="calTransducer" class="select" placeholder="Exact headphone / insert model"></div><div class="control"><label for="calAudiometer">Audiometer / output device</label><input id="calAudiometer" class="select" placeholder="Make, model and serial / asset ID"></div><div class="control"><label for="calCoupler">Coupler / ear simulator</label><input id="calCoupler" class="select" placeholder="Applicable coupler / IEC reference"></div><div class="control"><label for="calDate">Last calibration / verification date</label><input id="calDate" class="select" type="date"></div><div class="control"><label for="calCertificate">Certificate / reference number</label><input id="calCertificate" class="select" placeholder="Certificate ID / lab"></div><div class="control"><label for="calStatus">Verification status</label><select id="calStatus" class="select"><option>Not verified</option><option>Verified by accredited laboratory</option><option>Daily listening check only</option><option>Out of calibration / do not use</option></select></div></div>
 <div class="control"><label for="calNotes">Frequency-specific corrections / notes</label><textarea id="calNotes" class="select" rows="3" placeholder="Document transducer-specific RETSPL/reference data, frequency coverage, channel checks and limitations"></textarea></div>
@@ -211,14 +305,107 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 function ctx(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
-function stopSound(){if(osc){try{osc.stop()}catch(e){}osc=null}if(noiseSource){try{noiseSource.stop()}catch(e){}noiseSource=null}if(gain){try{gain.disconnect()}catch(e){}gain=null}if(noiseFilter){try{noiseFilter.disconnect()}catch(e){}noiseFilter=null}}
+let activeNodes=[],activeTimers=[],activeStops=[],activeGains=[],pulseGates=[];
+let outputLeft=null,outputRight=null,activeOutput=null;
+function outputRoute(c){
+ const mode=$('stereoEar')?.value||'both',pan=c.createStereoPanner();
+ pan.pan.value=mode==='left'?-1:mode==='right'?1:0;
+ const g=c.createGain();g.gain.value=1;pan.connect(g);g.connect(c.destination);
+ outputLeft=mode==='left'?pan:null;outputRight=mode==='right'?pan:null;activeOutput=pan;
+ return g;
+}
+function attachOutput(c,node,level){
+ const g=c.createGain(),route=outputRoute(c);
+ g.gain.setValueAtTime(0,c.currentTime);node.connect(g);g.connect(route);
+ const t=timingSettings(),now=c.currentTime;
+ g.gain.linearRampToValueAtTime(relativeDigitalGain(level),now+t.rise);
+ activeGains.push(g);gain=g;
+ if(t.duration>0){const end=now+t.duration;g.gain.setValueAtTime(relativeDigitalGain(level),Math.max(now+t.rise,end-t.fall));g.gain.linearRampToValueAtTime(0,end);activeStops.push(end)}
+ return g;
+}
+function timingSettings(){
+ const duration=Math.max(0,+($('stimDuration')?.value||0));
+ const rise=Math.max(.005,Math.min(2,+($('stimRise')?.value||.02)));
+ const fall=Math.max(.005,Math.min(2,+($('stimFall')?.value||.02)));
+ return {duration,rise,fall};
+}
+function stopSound(){
+ const c=audioCtx,now=c?.currentTime||0;
+ activeGains.forEach(g=>{try{g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.012)}catch(e){}});
+ activeNodes.forEach(n=>{try{n.stop(now+.06)}catch(e){}try{n.disconnect()}catch(e){}});
+ activeTimers.forEach(t=>clearInterval(t));activeStops.forEach(t=>{});pulseGates=[];
+ activeNodes=[];activeTimers=[];activeStops=[];activeGains=[];
+ if(osc){try{osc.stop(now+.06)}catch(e){}osc=null}
+ if(noiseSource){try{noiseSource.stop(now+.06)}catch(e){}noiseSource=null}
+ if(gain){try{gain.disconnect()}catch(e){}gain=null}
+ if(noiseFilter){try{noiseFilter.disconnect()}catch(e){}noiseFilter=null}
+ if(activeOutput){try{activeOutput.disconnect()}catch(e){}activeOutput=null}
+}
 function relativeDigitalGain(level){const v=Math.max(0,Math.min(20,Number(level)||0));return v===0?0:.004+(v-1)*(0.116/19)}
-function safeGain(c,level){const g=c.createGain();g.gain.value=relativeDigitalGain(level);g.connect(c.destination);return g}
-function playTone(freq,level=3){stopSound();const c=ctx();osc=c.createOscillator();osc.type='sine';osc.frequency.value=Math.max(20,Math.min(c.sampleRate/2-100,Number(freq)||1000));gain=safeGain(c,level);gain.gain.setValueAtTime(0,c.currentTime);gain.gain.linearRampToValueAtTime(relativeDigitalGain(level),c.currentTime+.012);osc.connect(gain);osc.start()}
-function makeNoise(kind,level=2,center=4000,bw=.5,notch=false,extraFilter=null){stopSound();const c=ctx(),len=2*c.sampleRate,buffer=c.createBuffer(1,len,c.sampleRate),data=buffer.getChannelData(0);let last=0,sumSq=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;let v;if(kind==='pink'){last=.985*last+.015*w;v=last}else if(kind==='brown'){last=(last+.02*w)/1.02;v=last}else v=w;data[i]=v;sumSq+=v*v}const rms=Math.sqrt(sumSq/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.35;
-noiseSource=c.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;let node=noiseSource;
-if(kind==='nbn'||notch||extraFilter){const f=c.createBiquadFilter();f.type=notch?'notch':kind==='nbn'?'bandpass':extraFilter;f.frequency.value=center;f.Q.value=(kind==='nbn'||notch)?1/(2*Math.sinh(Math.LN2/2*Math.max(.1,bw))):.707;node.connect(f);noiseFilter=f;node=f}
-gain=safeGain(c,level);node.connect(gain);noiseSource.start()}
+function safeGain(c,level){const g=c.createGain(),route=outputRoute(c);g.gain.value=relativeDigitalGain(level);g.connect(route);activeGains.push(g);gain=g;return g}
+function startEnvelope(c,g,level,durationOverride=null){
+ const t=timingSettings(),now=c.currentTime,duration=durationOverride??t.duration;
+ const finalGain=relativeDigitalGain(level),rise=Math.min(t.rise,duration>0?duration/2:t.rise),fall=Math.min(t.fall,duration>0?duration/2:t.fall);
+ g.gain.cancelScheduledValues(now);g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(finalGain,now+rise);
+ if(duration>0){const end=now+duration;g.gain.setValueAtTime(finalGain,Math.max(now+rise,end-fall));g.gain.linearRampToValueAtTime(0,end);return end}
+ return null;
+}
+function schedulePulseGate(c,g){
+ const on=Math.max(.02,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
+ if(off<=0)return;
+ const level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime,edge=Math.min(.012,on/4,off/4||.012);
+ const gate={g,on,off,cycle,start,level,edge};pulseGates.push(gate);
+ const timer=setInterval(()=>{
+  if(!activeGains.includes(g)){clearInterval(timer);return}
+  const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle;
+  const target=phase<on?level:0;
+  g.gain.cancelScheduledValues(now);
+  g.gain.setTargetAtTime(target,now,edge);
+ },15);
+ activeTimers.push(timer);
+}
+function applyPulseGate(g,c,level){
+ const on=Math.max(0,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
+ if(on>0&&off>0)schedulePulseGate(c,g);
+}
+function playTone(freq,level=3){
+ stopSound();const c=ctx(),o=c.createOscillator();osc=o;activeNodes.push(o);
+ o.type='sine';o.frequency.value=Math.max(20,Math.min(c.sampleRate/2-100,Number(freq)||1000));
+ const g=c.createGain();const end=startEnvelope(c,g,level);const route=outputRoute(c);o.connect(g);g.connect(route);activeGains.push(g);gain=g;o.start();
+ if(end){o.stop(end+.01);activeTimers.push(setTimeout(()=>{try{o.disconnect()}catch(e){}},(end-c.currentTime+0.1)*1000))}
+ schedulePulseGate(c,g);
+}
+function makeNoise(kind,level=2,center=4000,bw=.5,notch=false,extraFilter=null){
+ stopSound();const c=ctx(),len=Math.min(c.sampleRate*2,192000),buffer=c.createBuffer(1,len,c.sampleRate),data=buffer.getChannelData(0);
+ let last=0,previous=0;
+ for(let i=0;i<len;i++){
+  const w=Math.random()*2-1;let v;
+  if(kind==='pink'){last=.985*last+.015*w;v=last}
+  else if(kind==='brown'){last=(last+.02*w)/1.02;v=last}
+  else if(kind==='white')v=w;
+  else v=w;
+  data[i]=v;previous+=v*v;
+ }
+ const rms=Math.sqrt(previous/len)||1;for(let i=0;i<len;i++)data[i]=data[i]/rms*.22;
+ noiseSource=c.createBufferSource();noiseSource.buffer=buffer;noiseSource.loop=true;activeNodes.push(noiseSource);
+ let node=noiseSource;const nyquist=c.sampleRate/2;
+ if(kind==='nbn'){
+  const low=Math.max(20,center*Math.pow(2,-bw/2)),high=Math.min(nyquist*.95,center*Math.pow(2,bw/2));
+  const hp=c.createBiquadFilter(),lp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=low;hp.Q.value=.707;
+  lp.type='lowpass';lp.frequency.value=high;lp.Q.value=.707;node.connect(hp);hp.connect(lp);node=lp;noiseFilter=lp;
+ }else if(notch){
+  const width=Math.max(.05,bw),low=Math.max(20,center*Math.pow(2,-width/2)),high=Math.min(nyquist*.95,center*Math.pow(2,width/2));
+  const hp=c.createBiquadFilter(),lp=c.createBiquadFilter(),sum=c.createGain(),direct=c.createGain(),band=c.createGain();
+  hp.type='highpass';hp.frequency.value=low;lp.type='lowpass';lp.frequency.value=high;
+  node.connect(direct);node.connect(hp);hp.connect(lp);lp.connect(band);direct.gain.value=1;band.gain.value=-1;
+  const notchSum=c.createGain();direct.connect(notchSum);band.connect(notchSum);node=notchSum;noiseFilter=notchSum;
+ }else if(extraFilter){
+  const f=c.createBiquadFilter();f.type=extraFilter;f.frequency.value=center;f.Q.value=.707;node.connect(f);node=f;noiseFilter=f;
+ }
+ const g=c.createGain(),end=startEnvelope(c,g,level);const route=outputRoute(c);node.connect(g);g.connect(route);activeGains.push(g);gain=g;noiseSource.start();
+ if(end){noiseSource.stop(end+.02)}
+ schedulePulseGate(c,g);
+}
 function logFreq(x){return 125*Math.pow(12000/125,x/1000)}
 function pitchSet(v){const f=logFreq(+v);$('pitchDisplay').textContent=Math.round(f).toLocaleString();const cycles=6,pts=[];for(let i=0;i<=320;i++){const y=27-Math.sin(i/320*cycles*2*Math.PI)*16;pts.push((i===0?'M':'L')+i+' '+y.toFixed(2))}$('wavePath').setAttribute('d',pts.join(' '))}
 $('pitchRange').addEventListener('input',e=>pitchSet(e.target.value));pitchSet(500);
@@ -245,7 +432,7 @@ $('riStart').onclick=()=>{if(+$('riOutput').value>5||+$('riOutput').value<1){not
 $('saveRi').onclick=()=>{state.ri={pre:+$('riPre').value,post:+$('riPost').value,recovery:$('riRecovery').value,effect:$('riEffect').value,notes:$('riNotes').value};$('sumRI').textContent=state.ri.effect;refresh();notify('Residual inhibition result saved')};
 let modNodes=[];let fractalTimer=null;
 function currentOutput(){return Math.max(1,Math.min(20,+$('soundOutputLevel').value||2))}
-function updateSoundOutput(){const v=currentOutput();$('soundOutputText').textContent=v+' / 20';$('maskAchievedLevel').value=v+' / 20';if(gain)gain.gain.value=relativeDigitalGain(v)}
+function updateSoundOutput(){const v=currentOutput();$('soundOutputText').textContent=v+' / 20';$('maskAchievedLevel').value=v+' / 20';if(gain){const now=audioCtx?.currentTime||0;gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(relativeDigitalGain(v),now,.015)}}
 function stopMod(){if(fractalTimer)clearTimeout(fractalTimer);modNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});modNodes=[]}
 function stopAllSounds(){endUsageSession('Stopped');stopMod();stopSound();document.querySelectorAll('.soundbtn').forEach(b=>{b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Preview sound'});['amPlay','fmPlay','noiseModPlay','fractalPlay'].forEach(id=>{const b=$(id);if(b){b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Start signal'}})}
 let activeUsage=null;
@@ -326,6 +513,7 @@ function hwResponse(heard){if(!hw.started){notify('Start the threshold workflow 
 $('hwHeard').onclick=()=>hwResponse(true);$('hwNotHeard').onclick=()=>hwResponse(false);
 $('hwSave').onclick=()=>{if(!state.hw){notify('Complete the response sequence first');return}if(!state.thresholds)state.thresholds={};state.thresholds[state.hw.ear+'_'+state.hw.frequency]=state.hw.threshold;refresh();$('audiogramStatus').textContent='Saved threshold: '+state.hw.ear+' '+state.hw.frequency+' Hz = '+state.hw.threshold+' dB HL';notify('Threshold added to audiometry record')};
 
+$('valSave').onclick=()=>{state.acousticValidation={transducer:$('valTransducer').value,output:$('valOutput').value,fixture:$('valFixture').value,microphone:$('valMic').value,date:$('valDate').value,reference:$('valRef').value,left:$('valLeft').value,right:$('valRight').value,frequencyRange:$('valFreqRange').value,responseDataset:$('valResponse').value,notes:$('valNotes').value};$('valStatus').textContent='Measured validation record saved · '+state.acousticValidation.date;refresh();notify('Acoustic validation record saved')};
 $('calSave').onclick=()=>{state.calibration={transducer:$('calTransducer').value,audiometer:$('calAudiometer').value,coupler:$('calCoupler').value,date:$('calDate').value,certificate:$('calCertificate').value,status:$('calStatus').value,notes:$('calNotes').value};$('calStatusText').textContent='Calibration documentation saved · '+state.calibration.status;refresh();notify('Calibration profile documented')};
 
 let ad={low:500,high:8000,trials:0,history:[]};function adDraw(){ $('adPair').textContent=Math.round(ad.low)+' Hz vs '+Math.round(ad.high)+' Hz';$('adProgress').style.width=Math.min(100,Math.max(0,100*(1-Math.log(ad.high/ad.low)/Math.log(8000/500))))+'%';}
@@ -386,6 +574,84 @@ $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){no
 $('outcomeItems').addEventListener('change',calculateOutcomeLive);$('outcomeReset').onclick=()=>{renderOutcomeItems();$('outcomeStatus').textContent='Responses cleared'};renderOutcomeItems();
 $('outcomeSave').onclick=()=>{const result=calculateOutcomeLive();if(!result){notify('Complete the required number of responses before saving a valid score');return}state.outcomes={...result,language:$('outcomeLanguage').value,date:$('outcomeDate').value,notes:$('outcomeNotes').value};$('outcomeStatus').textContent='Saved · '+result.instrument+' '+result.score+'/100';refresh();notify('Calculated outcome saved')};
 
+
+
+/* Calibration and validation records: operator-entered measurements only. */
+let studioMeasuredReference=null,studioSpectralRecord=null,studioBenchRecord=null;
+document.getElementById('studioCalSave').onclick=()=>{
+ const g=+document.getElementById('studioCalGain').value,spl=+document.getElementById('studioCalSpl').value,f=+document.getElementById('studioCalFreq').value;
+ if(!document.getElementById('studioCalTransducer').value.trim()||!document.getElementById('studioCalFixture').value.trim()||!(g>0&&g<=.35)||!Number.isFinite(spl)||!(f>0)){document.getElementById('studioCalStatus').textContent='Enter the exact transducer, measurement chain, valid digital gain, frequency and measured SPL.';return}
+ const responseTable=document.getElementById('studioCalTable').value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{const parts=line.split(/[;,\t]/).map(v=>v.trim());return {frequencyHz:Number(parts[0]),measuredCouplerSPLdB:Number(parts[1])}});if(responseTable.some(p=>!(p.frequencyHz>0)||!Number.isFinite(p.measuredCouplerSPLdB))){document.getElementById('studioCalStatus').textContent='Frequency table has an invalid row. Use frequency,dB SPL.';return}studioMeasuredReference={transducer:document.getElementById('studioCalTransducer').value,chain:document.getElementById('studioCalChain').value,referenceFrequencyHz:f,digitalGain:g,digitalGainDbFS:20*Math.log10(g),measuredCouplerSPLdB:spl,frequencyResponsePoints:responseTable,fixtureAndTraceability:document.getElementById('studioCalFixture').value,recordedAt:new Date().toISOString(),scope:'operator-entered measured points for the exact setup; not a correction curve or dB HL calibration'};
+ document.getElementById('studioCalStatus').textContent='Measured reference point recorded at '+f+' Hz. Not a full calibration.';
+};
+document.getElementById('studioCalExport').onclick=()=>{if(!studioMeasuredReference){document.getElementById('studioCalStatus').textContent='Save a measured reference point first.';return}downloadStudioJson(studioMeasuredReference,'tinnitus-measured-reference.json')};
+document.getElementById('specSave').onclick=()=>{studioSpectralRecord={ratingsHz:[250,500,1000,2000,4000,8000].map(f=>({frequencyHz:f,similarity:+document.getElementById('specMatch'+f).value})),notes:document.getElementById('specNotes').value,date:new Date().toISOString(),method:'patient-rated exploratory frequency-region similarity'};document.getElementById('specStatus').textContent='Exploratory spectral profile saved.'};
+document.getElementById('benchSave').onclick=()=>{const ids=['benchFreq','benchSpectrum','benchLevel','benchTiming','benchChannels','benchDistortion','benchRepeat','benchSafety'];studioBenchRecord={checks:Object.fromEntries(ids.map(id=>[id,document.getElementById(id).checked])),setup:document.getElementById('benchSetup').value,results:document.getElementById('benchResults').value,recordedAt:new Date().toISOString(),status:'Operator-entered checklist; not independently verified'};document.getElementById('benchStatus').textContent=ids.filter(id=>document.getElementById(id).checked).length+'/8 checks marked complete. This does not itself verify the measurements.'};
+document.getElementById('benchExport').onclick=()=>{if(!studioBenchRecord){document.getElementById('benchStatus').textContent='Save the checklist first.';return}downloadStudioJson(studioBenchRecord,'tinnitus-bench-validation.json')};
+function downloadStudioJson(obj,name){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+/* Advanced sound studio: independent multi-layer Web Audio graph. */
+(function(){
+ const by=id=>document.getElementById(id),tracks=[],eqFreq=[125,500,1000,4000,8000];
+ let ac=null,master=null,analyser=null,eqNodes=[],raf=0,stopTimer=null,playing=false;
+ function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();buildGraph()}if(ac.state==='suspended')ac.resume();return ac}
+ function buildGraph(){
+  master=ac.createGain();master.gain.value=+by('studioMaster').value;
+  eqNodes=eqFreq.map((f,i)=>{const n=ac.createBiquadFilter();n.type='peaking';n.frequency.value=f;n.Q.value=1;n.gain.value=+by('studioEq'+i).value;return n});
+  eqNodes.reduce((prev,node)=>{prev.connect(node);return node},master);
+  analyser=ac.createAnalyser();analyser.fftSize=2048;eqNodes[4].connect(analyser);analyser.connect(ac.destination);
+  tracks.length=0;
+  for(let i=1;i<=4;i++){const g=ac.createGain(),pan=ac.createStereoPanner();g.connect(pan);pan.connect(master);tracks.push({g,pan,source:null,filters:[],pulseTimer:null})}
+ }
+ function stop(){
+  if(!ac)return;
+  if(stopTimer){clearTimeout(stopTimer);stopTimer=null}
+  const now=ac.currentTime,fall=Math.max(.001,+by('studioFall').value/1000);
+  tracks.forEach(t=>{if(t.pulseTimer){clearInterval(t.pulseTimer);t.pulseTimer=null}t.g.gain.cancelScheduledValues(now);t.g.gain.setTargetAtTime(0,now,fall/4);if(t.source){const src=t.source;t.source=null;src.onended=()=>{try{src.disconnect()}catch(e){};t.filters.forEach(f=>{try{f.disconnect()}catch(e){}});t.filters=[]};try{src.stop(now+fall*2)}catch(e){}}});
+  master.gain.cancelScheduledValues(now);master.gain.setTargetAtTime(0,now,fall/4);playing=false;
+  by('studioSpectrumStatus').textContent='Stopped.';
+ }
+ function makeSource(i){
+  const t=tracks[i],n=i+1,type=by('studioType'+n).value,freq=Math.max(20,Math.min(ac.sampleRate*.45,+by('studioFreq'+n).value||1000)),bw=Math.max(.05,Math.min(6,+by('studioBw'+n).value||1));
+  let src;
+  if(type==='tone'){src=ac.createOscillator();src.type='sine';src.frequency.value=freq}
+  else{
+   const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);let p=0,prev=0;
+   for(let k=0;k<len;k++){const w=Math.random()*2-1;if(type==='pink'){p=.985*p+.015*w;d[k]=p}else if(type==='brown'){p=(p+.02*w)/1.02;d[k]=p}else if(type==='violet'){d[k]=w-prev;prev=w}else d[k]=w}
+   let rms=0;for(let k=0;k<len;k++)rms+=d[k]*d[k];rms=Math.sqrt(rms/len)||1;for(let k=0;k<len;k++)d[k]=d[k]/rms*.2;
+   src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+  }
+  let node=src;
+  if(type==='nbn'||type==='band'){
+   const lo=Math.max(20,freq*Math.pow(2,-bw/2)),hi=Math.min(ac.sampleRate*.45,freq*Math.pow(2,bw/2));
+   const hp1=ac.createBiquadFilter(),hp2=ac.createBiquadFilter(),lp1=ac.createBiquadFilter(),lp2=ac.createBiquadFilter();
+   [hp1,hp2].forEach(f=>{f.type='highpass';f.frequency.value=lo;f.Q.value=.707});
+   [lp1,lp2].forEach(f=>{f.type='lowpass';f.frequency.value=hi;f.Q.value=.707});
+   node.connect(hp1);hp1.connect(hp2);hp2.connect(lp1);lp1.connect(lp2);node=lp2;t.filters=[hp1,hp2,lp1,lp2];
+  }else if(type==='notched'){
+   const q=1/(2*Math.sinh(Math.LN2/2*bw)),filters=Array.from({length:3},()=>{const f=ac.createBiquadFilter();f.type='notch';f.frequency.value=freq;f.Q.value=q;return f});
+   node.connect(filters[0]);filters[0].connect(filters[1]);filters[1].connect(filters[2]);node=filters[2];t.filters=filters;
+  }
+  node.connect(t.g);t.source=src;return src;
+ }
+ function start(){
+  const c=audio();stop();const mode=by('studioRoute').value,masterGain=Math.min(.35,Math.max(0,+by('studioMaster').value));
+  master.gain.cancelScheduledValues(c.currentTime);master.gain.setValueAtTime(0,c.currentTime);master.gain.linearRampToValueAtTime(masterGain,c.currentTime+Math.max(.001,+by('studioRise').value/1000));
+  tracks.forEach((t,i)=>{const n=i+1;if(!by('studioOn'+n).checked)return;makeSource(i);t.pan.pan.value=mode==='left'?-1:mode==='right'?1:Math.max(-1,Math.min(1,+by('studioPan'+n).value));const level=Math.min(.5,Math.max(0,+by('studioGain'+n).value));t.g.gain.setValueAtTime(0,c.currentTime);const rise=Math.max(.001,+by('studioRise').value/1000);t.g.gain.linearRampToValueAtTime(level,c.currentTime+rise);t.source.start();const on=Math.max(0,+by('studioPulseOn').value/1000),off=Math.max(0,+by('studioPulseOff').value/1000);if(on>0&&off>0){const cycle=on+off,startAt=c.currentTime+rise;t.pulseTimer=setInterval(()=>{if(!playing||!t.source){clearInterval(t.pulseTimer);t.pulseTimer=null;return}const now=ac.currentTime,phase=((now-startAt)%cycle+cycle)%cycle;t.g.gain.cancelScheduledValues(now);t.g.gain.setTargetAtTime(phase<on?level:0,now,.006)},10)}});
+  const dur=Math.max(0,+by('studioDuration').value);if(dur>0)stopTimer=setTimeout(stop,dur*1000);
+  playing=true;by('studioSpectrumStatus').textContent='Live digital output spectrum · sample rate '+c.sampleRate+' Hz';draw();
+ }
+ function draw(){
+  if(!playing||!analyser)return;const canvas=by('studioSpectrum'),ctx=canvas.getContext('2d'),data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#0b1424';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.strokeStyle='#5bd1b5';ctx.lineWidth=2;ctx.beginPath();data.forEach((v,i)=>{const x=i/(data.length-1)*canvas.width,y=canvas.height-(v/255)*canvas.height;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.stroke();raf=requestAnimationFrame(draw);
+ }
+ by('studioPlay').onclick=start;by('studioStop').onclick=()=>{stop();cancelAnimationFrame(raf)};
+ by('studioRefresh').onclick=()=>{if(playing)start()};
+ by('studioMaster').oninput=()=>{by('studioMasterText').textContent=(+by('studioMaster').value).toFixed(3)+' linear gain';if(master)master.gain.setTargetAtTime(+by('studioMaster').value,ac.currentTime,.02)};
+ by('studioRoute').onchange=()=>{if(playing)start()};
+ by('studioEqReset').onclick=()=>eqFreq.forEach((f,i)=>{by('studioEq'+i).value=0;by('studioEqText'+i).textContent='0 dB';if(eqNodes[i])eqNodes[i].gain.value=0});
+ eqFreq.forEach((f,i)=>by('studioEq'+i).oninput=()=>{by('studioEqText'+i).textContent=by('studioEq'+i).value+' dB';if(eqNodes[i])eqNodes[i].gain.setTargetAtTime(+by('studioEq'+i).value,ac.currentTime,.02)});
+ by('studioMasterText').textContent=(+by('studioMaster').value).toFixed(3)+' linear gain';
+ window.addEventListener('pagehide',()=>{stop();if(ac)ac.close()});
+})();
 window.addEventListener('pagehide',()=>{stopAllSounds();if(riInterval)clearInterval(riInterval)});
 })();
 </script>
