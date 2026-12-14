@@ -133,7 +133,7 @@
 <div class="panel" style="margin-top:12px"><div class="panelhead"><div><h4>Independent sound layers</h4><div class="sub">Enable up to four simultaneous signal layers</div></div><button class="btn danger" id="studioStop">Stop all layers</button></div>
 <div class="grid2" id="studioTracks">
  <div class="soundcard"><h4>Layer 1</h4><label><input type="checkbox" id="studioOn1"> Enable layer</label>
- <div class="control"><label for="studioType1">Signal</label><select class="select" id="studioType1"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="violet">Violet noise</option></select></div>
+ <div class="control"><label for="studioType1">Signal</label><select class="select" id="studioType1"><option value="pink">Pink noise</option><option value="white">White noise</option><option value="brown">Brown noise</option><option value="tone">Pure tone</option><option value="nbn">Narrow-band noise</option><option value="band">Band-limited noise</option><option value="notched">Notched noise</option><option value="violet">Violet noise</option></select></div>
  <div class="control"><label for="studioFreq1">Centre / tone frequency (Hz)</label><input class="select" id="studioFreq1" type="number" min="20" max="18000" value="1000"></div>
  <div class="control"><label for="studioBw1">Bandwidth (octaves)</label><input class="select" id="studioBw1" type="number" min=".05" max="6" step=".05" value="1"></div>
  <div class="control"><label for="studioGain1">Layer gain</label><input id="studioGain1" type="range" min="0" max=".5" step=".005" value=".08"></div>
@@ -621,8 +621,13 @@ function downloadStudioJson(obj,name){const a=document.createElement('a'),u=URL.
   let node=src;
   if(type==='nbn'||type==='band'){
    const lo=Math.max(20,freq*Math.pow(2,-bw/2)),hi=Math.min(ac.sampleRate*.45,freq*Math.pow(2,bw/2));
-   const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=lo;hp.Q.value=.707;lp.type='lowpass';lp.frequency.value=hi;lp.Q.value=.707;
-   node.connect(hp);hp.connect(lp);node=lp;t.filters=[hp,lp];
+   const hp1=ac.createBiquadFilter(),hp2=ac.createBiquadFilter(),lp1=ac.createBiquadFilter(),lp2=ac.createBiquadFilter();
+   [hp1,hp2].forEach(f=>{f.type='highpass';f.frequency.value=lo;f.Q.value=.707});
+   [lp1,lp2].forEach(f=>{f.type='lowpass';f.frequency.value=hi;f.Q.value=.707});
+   node.connect(hp1);hp1.connect(hp2);hp2.connect(lp1);lp1.connect(lp2);node=lp2;t.filters=[hp1,hp2,lp1,lp2];
+  }else if(type==='notched'){
+   const q=1/(2*Math.sinh(Math.LN2/2*bw)),filters=Array.from({length:3},()=>{const f=ac.createBiquadFilter();f.type='notch';f.frequency.value=freq;f.Q.value=q;return f});
+   node.connect(filters[0]);filters[0].connect(filters[1]);filters[1].connect(filters[2]);node=filters[2];t.filters=filters;
   }
   node.connect(t.g);t.source=src;return src;
  }
