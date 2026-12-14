@@ -287,15 +287,14 @@ function startEnvelope(c,g,level,durationOverride=null){
 function schedulePulseGate(c,g){
  const on=Math.max(.02,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
  if(off<=0)return;
- const level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime;
- const gate={g,on,off,cycle,start,level};pulseGates.push(gate);
+ const level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime,edge=Math.min(.012,on/4,off/4||.012);
+ const gate={g,on,off,cycle,start,level,edge};pulseGates.push(gate);
  const timer=setInterval(()=>{
   if(!activeGains.includes(g)){clearInterval(timer);return}
-  const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle,edge=Math.min(.012,on/4,off/4||.012);
-  g.gain.cancelScheduledValues(now);
-  const rampStart=now,remaining=phase<on?on-phase:cycle-phase;
+  const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle;
   const target=phase<on?level:0;
-  g.gain.setTargetAtTime(target,rampStart,edge);
+  g.gain.cancelScheduledValues(now);
+  g.gain.setTargetAtTime(target,now,edge);
  },15);
  activeTimers.push(timer);
 }
