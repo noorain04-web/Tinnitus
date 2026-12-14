@@ -158,6 +158,26 @@
 <button class="btn" id="hwSave" style="margin-top:10px">Save threshold to audiometry record</button>
 <div class="footnote">Workflow aid only. Follow your clinic's adopted protocol, transducer-specific calibration, masking rules and stopping criteria. Confirm threshold using the accepted repeat-response criterion (commonly response on at least 2 of 3 ascending presentations at the same level). Do not use this interface as an automatic audiometer.</div></div>
 
+
+<div class="panel"><div class="panelhead"><div><h3>Stage 2 · Transducer-specific acoustic validation</h3><div class="sub">Add measured frequency-response and channel verification evidence for each exact output chain</div></div><span class="badge">MEASURED DATA</span></div>
+<div class="helper">Do not enter estimated values. Measure the exact transducer on the specified coupler/ear simulator using a calibrated microphone and documented measurement chain. The browser cannot infer sound pressure at the eardrum.</div>
+<div class="grid3">
+<div class="control"><label for="valTransducer">Exact transducer model / serial</label><input id="valTransducer" class="select" placeholder="Model and serial / asset ID"></div>
+<div class="control"><label for="valOutput">Output device / interface</label><input id="valOutput" class="select" placeholder="DAC / interface and OS"></div>
+<div class="control"><label for="valFixture">Coupler / ear simulator</label><input id="valFixture" class="select" placeholder="Fixture model and standard"></div>
+<div class="control"><label for="valMic">Measurement microphone / system</label><input id="valMic" class="select" placeholder="Calibrated microphone and analyzer"></div>
+<div class="control"><label for="valDate">Measurement date</label><input id="valDate" class="select" type="date"></div>
+<div class="control"><label for="valRef">Calibration certificate / traceability ID</label><input id="valRef" class="select" placeholder="Certificate / lab reference"></div>
+</div>
+<div class="grid2">
+<div class="control"><label for="valLeft">Left-channel verification</label><select id="valLeft" class="select"><option>Not measured</option><option>Pass</option><option>Fail</option></select></div>
+<div class="control"><label for="valRight">Right-channel verification</label><select id="valRight" class="select"><option>Not measured</option><option>Pass</option><option>Fail</option></select></div>
+<div class="control"><label for="valFreqRange">Verified frequency range (Hz)</label><input id="valFreqRange" class="select" placeholder="e.g. 125–8000"></div>
+<div class="control"><label for="valResponse">Frequency response / correction dataset</label><input id="valResponse" class="select" placeholder="File name / dataset version / location"></div>
+</div>
+<div class="control"><label for="valNotes">Measured SPL, distortion, noise floor, channel balance and uncertainty notes</label><textarea id="valNotes" rows="3" class="select" placeholder="Record actual measured results, test level, analyzer settings, repeatability and uncertainty"></textarea></div>
+<div class="btnrow"><button id="valSave" class="btn primary">Save acoustic validation record</button><span id="valStatus" class="tone-meta">No validation record saved</span></div>
+</div>
 <div class="panel"><div class="panelhead"><div><h3>Stage 2 · Transducer calibration profile</h3><div class="sub">Record the equipment and verification details for traceability</div></div><span class="badge">DOCUMENTATION</span></div>
 <div class="grid2"><div class="control"><label for="calTransducer">Transducer make / model</label><input id="calTransducer" class="select" placeholder="Exact headphone / insert model"></div><div class="control"><label for="calAudiometer">Audiometer / output device</label><input id="calAudiometer" class="select" placeholder="Make, model and serial / asset ID"></div><div class="control"><label for="calCoupler">Coupler / ear simulator</label><input id="calCoupler" class="select" placeholder="Applicable coupler / IEC reference"></div><div class="control"><label for="calDate">Last calibration / verification date</label><input id="calDate" class="select" type="date"></div><div class="control"><label for="calCertificate">Certificate / reference number</label><input id="calCertificate" class="select" placeholder="Certificate ID / lab"></div><div class="control"><label for="calStatus">Verification status</label><select id="calStatus" class="select"><option>Not verified</option><option>Verified by accredited laboratory</option><option>Daily listening check only</option><option>Out of calibration / do not use</option></select></div></div>
 <div class="control"><label for="calNotes">Frequency-specific corrections / notes</label><textarea id="calNotes" class="select" rows="3" placeholder="Document transducer-specific RETSPL/reference data, frequency coverage, channel checks and limitations"></textarea></div>
