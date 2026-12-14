@@ -239,7 +239,7 @@ function showPage(name){document.querySelectorAll('.page').forEach(p=>p.classLis
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.go)));
 function ctx(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}
-let activeNodes=[],activeTimers=[],activeStops=[],activeGains=[];
+let activeNodes=[],activeTimers=[],activeStops=[],activeGains=[],pulseGates=[];
 let outputLeft=null,outputRight=null,activeOutput=null;
 function outputRoute(c){
  const mode=$('stereoEar')?.value||'both',pan=c.createStereoPanner();
@@ -267,7 +267,7 @@ function stopSound(){
  const c=audioCtx,now=c?.currentTime||0;
  activeGains.forEach(g=>{try{g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.012)}catch(e){}});
  activeNodes.forEach(n=>{try{n.stop(now+.06)}catch(e){}try{n.disconnect()}catch(e){}});
- activeTimers.forEach(t=>clearTimeout(t));activeStops.forEach(t=>{});
+ activeTimers.forEach(t=>clearInterval(t));activeStops.forEach(t=>{});pulseGates=[];
  activeNodes=[];activeTimers=[];activeStops=[];activeGains=[];
  if(osc){try{osc.stop(now+.06)}catch(e){}osc=null}
  if(noiseSource){try{noiseSource.stop(now+.06)}catch(e){}noiseSource=null}
@@ -287,13 +287,21 @@ function startEnvelope(c,g,level,durationOverride=null){
 function schedulePulseGate(c,g){
  const on=Math.max(.02,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
  if(off<=0)return;
- const t=timingSettings(),level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime+t.rise;
- const timer=setInterval(()=>{if(!activeGains.includes(g)){clearInterval(timer);return}
-   const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle;
-   const edge=Math.min(.015,on/4,off/4||.015),target=phase<on?level:0;
-   const current=g.gain.value;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(target,now,edge);
- },Math.max(10,Math.min(30,cycle*250)));
+ const level=relativeDigitalGain(currentOutput()),cycle=on+off,start=c.currentTime;
+ const gate={g,on,off,cycle,start,level};pulseGates.push(gate);
+ const timer=setInterval(()=>{
+  if(!activeGains.includes(g)){clearInterval(timer);return}
+  const now=c.currentTime,phase=((now-start)%cycle+cycle)%cycle,edge=Math.min(.012,on/4,off/4||.012);
+  g.gain.cancelScheduledValues(now);
+  const rampStart=now,remaining=phase<on?on-phase:cycle-phase;
+  const target=phase<on?level:0;
+  g.gain.setTargetAtTime(target,rampStart,edge);
+ },15);
  activeTimers.push(timer);
+}
+function applyPulseGate(g,c,level){
+ const on=Math.max(0,+($('pulseOn')?.value||0)),off=Math.max(0,+($('pulseOff')?.value||0));
+ if(on>0&&off>0)schedulePulseGate(c,g);
 }
 function playTone(freq,level=3){
  stopSound();const c=ctx(),o=c.createOscillator();osc=o;activeNodes.push(o);
@@ -359,7 +367,7 @@ $('riStart').onclick=()=>{if(+$('riOutput').value>5||+$('riOutput').value<1){not
 $('saveRi').onclick=()=>{state.ri={pre:+$('riPre').value,post:+$('riPost').value,recovery:$('riRecovery').value,effect:$('riEffect').value,notes:$('riNotes').value};$('sumRI').textContent=state.ri.effect;refresh();notify('Residual inhibition result saved')};
 let modNodes=[];let fractalTimer=null;
 function currentOutput(){return Math.max(1,Math.min(20,+$('soundOutputLevel').value||2))}
-function updateSoundOutput(){const v=currentOutput();$('soundOutputText').textContent=v+' / 20';$('maskAchievedLevel').value=v+' / 20';if(gain)gain.gain.value=relativeDigitalGain(v)}
+function updateSoundOutput(){const v=currentOutput();$('soundOutputText').textContent=v+' / 20';$('maskAchievedLevel').value=v+' / 20';if(gain){const now=audioCtx?.currentTime||0;gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(relativeDigitalGain(v),now,.015)}}
 function stopMod(){if(fractalTimer)clearTimeout(fractalTimer);modNodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}});modNodes=[]}
 function stopAllSounds(){endUsageSession('Stopped');stopMod();stopSound();document.querySelectorAll('.soundbtn').forEach(b=>{b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Preview sound'});['amPlay','fmPlay','noiseModPlay','fractalPlay'].forEach(id=>{const b=$(id);if(b){b.dataset.playing='0';b.textContent=b.dataset.originalLabel||'▶ Start signal'}})}
 let activeUsage=null;
